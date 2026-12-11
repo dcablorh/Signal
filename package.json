@@ -1,0 +1,8 @@
+{
+  "name": "why-it-moved",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {"dev": "node --watch server.js", "start": "node server.js", "test": "node --test"}
+}
