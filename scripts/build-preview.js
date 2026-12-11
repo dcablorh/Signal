@@ -30,6 +30,7 @@ const homePreview=shell(home(),0)
   .replace('method="get" action="/lookup" data-operation="lookup"','data-demo="lookup"')
   .replace('method="get" action="/forensic" data-operation="audit"','data-demo="audit"')
   .replace(' name="mint"','').replace(' name="wallet"','')
+  .replace('<label for="wallet">Wallet reference</label>','<label for="wallet">Demo wallet reference</label>')
   .replace('Paste a mint for live mode. Demo tickers use simulated data.','Use SOL or USDC, or the known mint for either fixture. No lookup leaves your browser.')
   .replace('This preview supports the demo wallet only. No wallet connection required.','This preview accepts demo-wallet only. No wallet connection required.')
   .replace('</head>','<script defer src="./demo.js"></script></head>');
