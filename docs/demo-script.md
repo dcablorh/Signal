@@ -1,6 +1,13 @@
-# Demo walkthrough (about two minutes)
+# Demo walkthrough (≤3 minutes, fail-closed judge path)
 
-1. **0:00–0:20** Show the two research tools. Explain that price movement and evidence are different things.
-2. **0:20–1:00** Click SOL under the labeled examples. Show the historical close path, volume and reserves, reveal a source detail, and download the Markdown. The app explicitly says the figures are simulated and do not identify a cause.
-3. **1:00–1:45** Open forensics with demo-wallet. Show the most recent traded candle that closed before each fill, direction-aware bps, and why one fill is unpriced. Explain that the containing candle and zero-volume carried-forward prices are ignored. Show $50 adverse vs. $4 favorable and export the report.
-4. **1:45–2:30** With `COINGECKO_API_KEY` bound: paste a confirmed USDC-paired swap signature → show LIVE SWAP matched/unpriced, citation disclosures, and Markdown totals matching the page. Without a key: show the fail-closed credentials message (do not pretend a match). No trading, signing or promotions.
+Record this without a CoinGecko key. Do not claim a live candle match.
+
+1. **0:00–0:20** — Charts don’t explain moves; wallets don’t show fill tax. Open Signal / Ledger. Point to **Data by CoinGecko API** in the footer. Analytics / read-only — no trading.
+2. **0:20–1:10** — Click **SOL** (labeled example). Show the close path, volume and reserves, open one source disclosure, download Markdown. Say out loud: simulated figures; not a cause.
+3. **1:10–2:10** — Forensics → enter **demo-wallet**. Show $50 adverse vs $4 favorable, 3 of 4 priced, one unpriced. Explain: last traded candle closed before the fill (≤180s); containing and zero-volume bars ignored. Download Markdown; confirm totals match the page.
+4. **2:10–2:50** — Paste a Solana **swap signature** with **no** `COINGECKO_API_KEY`. Show the fail-closed screen: credentials not configured / live verification unavailable. Never invent a match.
+5. **2:50–3:00** — Closing: shareable digests; Solana long-tail grounded; GitHub must be **public** for Earn submit. Optional live key is a later proof, not required for this tape.
+
+### Optional stretch (only if a key is bound later)
+
+Paste a confirmed USDC-paired swap signature → LIVE SWAP matched or unpriced with Solana + CoinGecko citations → Markdown matches page. Skip this beat if the key is still deferred.

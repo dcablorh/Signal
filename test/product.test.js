@@ -101,7 +101,9 @@ after(()=>new Promise(resolve=>server.close(resolve)));
 test('home, mint picker, fixture digest and downloaded Markdown work', async()=>{
   const page=await fetch(origin);
   assert.equal(page.status,200);
-  assert.match(await page.text(),/Why did it move/);
+  const homeHtml=await page.text();
+  assert.match(homeHtml,/Why did it move/);
+  assert.match(homeHtml,/Data by CoinGecko API/);
   const asset=await fetch(origin+'/lookup?mint=SOL');
   assert.match(asset.url,/\/d\/demo-sol$/);
   const html=await asset.text();
