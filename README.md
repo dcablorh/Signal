@@ -41,3 +41,11 @@ Working locally: SOL/USDC fixture digests, compare chart, source disclosures, fi
 ### Optional desktop and mobile browser smoke
 
 With Playwright available locally and a compatible browser installed, run `node scripts/browser-smoke.cjs`. To use an installed browser instead of Playwright-managed Chromium, set `CHROMIUM_PATH`. The smoke visits both flows at 375 and 1440 px, opens an evidence disclosure, checks layout width, and exercises both file downloads, including keyboard activation. The default `npm test` needs no browser or Playwright.
+
+### Motion and feedback
+
+The server-rendered interface uses paper, burgundy, clear chart breaks, readable labels and native disclosures. Controls transition within 180 ms; source notes reveal in 240 ms with 6 px of travel. Reduced motion removes movement and transitions. No scroll animation, autoplay or timed loading overlay runs.
+
+The lookup status appears only after a real form submission. A temporary upstream error offers retry for the same validated mint; insufficient observations have their own empty state. Download feedback says the download was requested, not that the browser saved it. No page requires JavaScript to display a digest or download the server report.
+
+Build the network-free review mirror with `node scripts/build-preview.js /tmp/signal-preview/signal-ledger`. It preserves the relative nested URLs, labels fixtures and source revision, and includes a separate explained gallery for pending, retry, empty and export states (the specimens make no requests). Verify with `CHROMIUM_PATH=/path/to/chromium node scripts/preview-smoke.cjs /tmp/signal-preview/signal-ledger`. The server smoke also checks actual request events against a controlled transport fixture and reads the downloaded Markdown files.
