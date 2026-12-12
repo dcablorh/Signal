@@ -1,12 +1,14 @@
 import { createServer } from 'node:http';
-import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { createCoinGecko, UpstreamError } from './lib/coingecko.js';
 import { demoAssets, demoWallet, fixtureMarket, isPubkey } from './lib/domain.js';
-import { auditMarkdown, auditPage, errorPage, home, movement, moveMarkdown, movePage } from './lib/presentation.js';
+import { auditMarkdown, auditPage, errorPage, home, movement, moveMarkdown, movePage, walletMarkdown, walletPage } from './lib/presentation.js';
+import { moveCard, swapCard, walletCard } from './lib/card.js';
+import { createPermalinks, defaultLinkSecret, isSealed } from './lib/permalink.js';
+import { packMove, packSwap, packWallet, unpackMove, unpackSwap, unpackWallet } from './lib/report-codec.js';
 import { createSolanaRpc, isSignature, RpcError, SOLANA_MAINNET_RPC } from './lib/solana.js';
-import { createSwapVerifier } from './lib/swap-verify.js';
+import { createSwapVerifier, createWalletScanner } from './lib/swap-verify.js';
 
 const css = await readFile(new URL('./public/screen.css', import.meta.url));
 const script = await readFile(new URL('./public/motion.js', import.meta.url));
@@ -18,6 +20,8 @@ const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Cache-Control': 'no-store',
 };
+// Sealed permalinks are immutable snapshots, so they may be cached by the browser/CDN.
+const immutable = { 'Cache-Control': 'public, max-age=86400, immutable' };
 
 function defaultCg() {
   return createCoinGecko({ key: process.env.COINGECKO_API_KEY, baseUrl: process.env.COINGECKO_BASE_URL });
@@ -36,31 +40,51 @@ export function makeServer({
   cg = defaultCg(),
   rpc = defaultRpc(),
   verify = createSwapVerifier({ cg, rpc }),
+  scan = createWalletScanner({ cg, rpc }),
+  linkSecret = defaultLinkSecret(),
   live,
 } = {}) {
   // Tests historically injected `live` as an async mint → market adapter.
   const marketOf = live || ((mint) => cg.market(mint));
-  const snapshots = new Map();
+  const links = createPermalinks(linkSecret);
+
+  /** Resolve a /d/:id snapshot without any server-side state. */
+  function snapshotOf(id) {
+    if (demos.has(id)) return { kind: 'move', market: fixtureMarket(demos.get(id)), fixed: true };
+    if (id === demoWallet) return { kind: 'demo-audit', fixed: true };
+    if (!isSealed(id)) return null;
+    const payload = links.open(id);
+    if (payload?.k === 'move') { const market = unpackMove(payload); return market && { kind: 'move', market }; }
+    if (payload?.k === 'swap') { const report = unpackSwap(payload); return report && { kind: 'swap', report }; }
+    if (payload?.k === 'wallet') { const report = unpackWallet(payload); return report && { kind: 'wallet', report }; }
+    return null;
+  }
 
   return createServer(async (req, res) => {
     const start = (status, type = 'text/html; charset=utf-8', extra = {}) =>
       res.writeHead(status, { ...headers, 'Content-Type': type, ...extra });
-    const page = (body, status = 200) => {
-      start(status);
+    const page = (body, status = 200, extra) => {
+      start(status, undefined, extra);
       res.end(body);
     };
     const redirect = (url) => {
       start(303, 'text/plain; charset=utf-8', { Location: url });
       res.end();
     };
-    const markdown = (content, fileName) => {
-      start(200, 'text/markdown; charset=utf-8', { 'Content-Disposition': 'attachment; filename="' + fileName + '"' });
+    const markdown = (content, fileName, extra = {}) => {
+      start(200, 'text/markdown; charset=utf-8', { 'Content-Disposition': 'attachment; filename="' + fileName + '"', ...extra });
       res.end(content);
     };
+    const svg = (content, fileName, extra = {}) => {
+      start(200, 'image/svg+xml; charset=utf-8', { 'Content-Disposition': 'inline; filename="' + fileName + '"', ...extra });
+      res.end(content);
+    };
+    const sealedRedirect = (payload, format) =>
+      redirect('/d/' + links.seal(payload) + (['markdown', 'card'].includes(format) ? '?format=' + format : ''));
     let retryPath;
     try {
-      if (req.method !== 'GET') {
-        start(405, 'text/plain; charset=utf-8', { Allow: 'GET' });
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        start(405, 'text/plain; charset=utf-8', { Allow: 'GET, HEAD' });
         res.end('Only GET is supported.');
         return;
       }
@@ -85,6 +109,8 @@ export function makeServer({
             solanaRpcConfigured: Boolean(rpc),
             solanaNetwork: process.env.SOLANA_NETWORK || 'mainnet-beta',
             liveSwapVerification: 'signature',
+            liveWalletScan: 'recent-10',
+            permalinks: 'stateless-signed',
           }),
         );
         return;
@@ -94,7 +120,7 @@ export function makeServer({
         const fixture = demos.get('demo-' + input.toLowerCase());
         if (fixture) return redirect('/d/demo-' + fixture.symbol.toLowerCase());
         if (!isPubkey(input)) return page(errorPage('Enter a valid Solana token mint or choose a demo ticker.'), 400);
-        return redirect('/move/' + input);
+        return redirect('/move/' + input + (format ? '?format=' + encodeURIComponent(format) : ''));
       }
       if (url.pathname === '/forensic') {
         const input =
@@ -103,84 +129,59 @@ export function makeServer({
         if (isSignature(input)) {
           retryPath = '/forensic?signature=' + encodeURIComponent(input);
           const report = await verify(input);
-          const key =
-            'live-swap-' +
-            createHash('sha256').update(JSON.stringify({
-              signature: report.signature,
-              fill: report.fill,
-              matched: report.matched,
-              result: {
-                estimatedCost: report.result.estimatedCost,
-                favorableDifference: report.result.favorableDifference,
-                priced: report.result.priced,
-                excluded: report.result.excluded,
-                rows: report.result.rows.map(r => ({
-                  id: r.id,
-                  gapBps: r.gapBps,
-                  disadvantage: r.disadvantage,
-                  ref: r.ref
-                    ? { startMs: r.ref.startMs, endMs: r.ref.endMs, price: r.ref.price, volume: r.ref.volume }
-                    : null,
-                })),
-              },
-              chain: report.chain,
-              chart: report.chart,
-            })).digest('hex').slice(0, 24);
-          if (snapshots.size >= 128 && !snapshots.has(key)) snapshots.delete(snapshots.keys().next().value);
-          snapshots.set(key, { kind: 'forensic', report, until: Date.now() + 24 * 3_600_000 });
-          return redirect('/d/' + key + (format === 'markdown' ? '?format=markdown' : ''));
+          return sealedRedirect(packSwap(report), format);
         }
         if (isPubkey(input)) {
+          const before = url.searchParams.get('before')?.trim() || undefined;
+          if (before && !isSignature(before)) return page(errorPage('The scan cursor is not a valid transaction signature.'), 400);
+          retryPath = '/forensic?wallet=' + encodeURIComponent(input) + (before ? '&before=' + encodeURIComponent(before) : '');
+          const report = await scan(input, { before });
+          return sealedRedirect(packWallet(report), format);
+        }
+        return page(errorPage('Enter a Solana wallet address, a transaction signature, or demo-wallet.'), 400);
+      }
+      if (url.pathname.startsWith('/move/')) {
+        const id = url.pathname.slice('/move/'.length);
+        if (!isPubkey(id)) return page(errorPage('That Solana token mint is invalid.'), 400);
+        retryPath = '/move/' + id;
+        const market = await marketOf(id);
+        if (!movement(market.pricePoints)) {
           return page(
-            errorPage(
-              'Live wallet history scan is not enabled. Paste a confirmed USDC-paired swap signature, or use demo-wallet for the fixture.',
-            ),
-            501,
+            errorPage('At least two eligible hourly closes are needed to report a move. No change was estimated.', {
+              kind: 'empty',
+              retryPath,
+            }),
+            422,
           );
         }
-        return page(errorPage('Enter demo-wallet or a valid Solana transaction signature.'), 400);
+        return sealedRedirect(packMove(market), format);
       }
-      if (url.pathname === '/d/demo-wallet') {
-        return format === 'markdown'
-          ? markdown(auditMarkdown(), 'fill-forensics-demo.md')
-          : page(auditPage());
-      }
-      const route = url.pathname.match(/^\/(d|move)\/([^/]+)$/);
+      const route = url.pathname.match(/^\/d\/([^/]+)$/);
       if (route) {
-        const [, mode, id] = route;
-        if (mode === 'move') {
-          if (!isPubkey(id)) return page(errorPage('That Solana token mint is invalid.'), 400);
-          retryPath = '/move/' + id;
-          const market = await marketOf(id);
-          if (!movement(market.pricePoints)) {
-            return page(
-              errorPage('At least two eligible hourly closes are needed to report a move. No change was estimated.', {
-                kind: 'empty',
-                retryPath,
-              }),
-              422,
-            );
-          }
-          const key = 'live-' + createHash('sha256').update(JSON.stringify(market)).digest('hex').slice(0, 24);
-          if (snapshots.size >= 128 && !snapshots.has(key)) snapshots.delete(snapshots.keys().next().value);
-          snapshots.set(key, { kind: 'move', market, until: Date.now() + 24 * 3_600_000 });
-          return redirect('/d/' + key + (format === 'markdown' ? '?format=markdown' : ''));
+        const id = route[1];
+        const snap = snapshotOf(id);
+        if (!snap) return page(errorPage('This digest link is missing, expired or was altered. Start a new lookup.'), 404);
+        const cache = snap.fixed ? {} : immutable;
+        const link = url.pathname;
+        if (snap.kind === 'demo-audit') {
+          if (format === 'markdown') return markdown(auditMarkdown(), 'fill-forensics-demo.md');
+          if (format === 'card') return svg(swapCard(auditDemo()), 'demo-wallet-card.svg');
+          return page(auditPage());
         }
-        const snapshot = snapshots.get(id);
-        if (snapshot && snapshot.until <= Date.now()) snapshots.delete(id);
-        const current = snapshots.get(id);
-        if (current?.kind === 'forensic') {
-          const link = url.pathname;
-          return format === 'markdown'
-            ? markdown(auditMarkdown(current.report), 'fill-forensics-live.md')
-            : page(auditPage(current.report, link));
+        if (snap.kind === 'swap') {
+          if (format === 'markdown') return markdown(auditMarkdown(snap.report), 'fill-forensics-live.md', cache);
+          if (format === 'card') return svg(swapCard(snap.report), 'swap-card.svg', cache);
+          return page(auditPage(snap.report, link), 200, cache);
         }
-        const market = demos.has(id) ? fixtureMarket(demos.get(id)) : current?.kind === 'move' ? current.market : null;
-        if (!market) return page(errorPage('This digest is missing or expired. Start a new lookup.'), 404);
-        const changes = movement(market.pricePoints);
-        return format === 'markdown'
-          ? markdown(moveMarkdown(market, changes), 'movement-digest.md')
-          : page(movePage(market, changes, url.pathname));
+        if (snap.kind === 'wallet') {
+          if (format === 'markdown') return markdown(walletMarkdown(snap.report), 'wallet-slippage-digest.md', cache);
+          if (format === 'card') return svg(walletCard(snap.report), 'wallet-card.svg', cache);
+          return page(walletPage(snap.report, link), 200, cache);
+        }
+        const changes = movement(snap.market.pricePoints);
+        if (format === 'markdown') return markdown(moveMarkdown(snap.market, changes), 'movement-digest.md', cache);
+        if (format === 'card') return svg(moveCard(snap.market, changes), 'movement-card.svg', cache);
+        return page(movePage(snap.market, changes, link), 200, cache);
       }
       return page(errorPage('That page was not found.'), 404);
     } catch (error) {
@@ -197,6 +198,11 @@ export function makeServer({
       return page(errorPage('Something went wrong. Please try again.'), 500);
     }
   });
+}
+
+import { audit, demoFills, demoPoolSource, demoReferences } from './lib/domain.js';
+function auditDemo() {
+  return { mode: 'fixture', signature: null, wallet: demoWallet, fill: null, result: audit(demoFills, demoReferences), matched: null, chain: null, chart: demoPoolSource };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -2,9 +2,14 @@
 
 Read-only Solana research for the Long Tail **Analytics, Data & Media** track.
 
-**One-liner:** When a Solana token moves, get a cited digest; when you audit a fill, see the gap vs the last eligible CoinGecko candle — share the Markdown, don’t invent a cause.
+**One-liner:** When a Solana token moves, get a cited digest; paste a wallet and see its hidden slippage, swap by swap, against the last closed CoinGecko candle. Share the Markdown or a one-click card, and never invent a cause.
 
-No signing, trading, or wallet connection. **Analytics listing only.**
+Read-only: paste a wallet address or signature. No signing or trading. **Analytics listing only.**
+
+**What’s new (Dec 12):**
+- **Wallet hidden-slippage scan:** paste any Solana wallet. Signal reads its 10 most recent transactions from mainnet RPC, extracts the wallet-owned USDC-paired swaps, matches each to the last *closed* CoinGecko minute candle, and aggregates adverse/favorable USD and notional-weighted bps. Swaps without an eligible candle are shown as **unpriced** with the reason, never estimated.
+- **Stateless permalinks:** every digest and report link (`/d/v1.…`) carries a compact, HMAC-signed snapshot, so it opens on the first hit on any serverless instance, with no in-memory store and no “expired” pages.
+- **Shareable card:** every digest and report has **Download Shareable Card** (1200×630, saved as a 2× PNG in the browser; SVG also available) with the headline number, timestamp and **Data by CoinGecko API**.
 
 **Live demo:** https://signal-ledger-red.vercel.app (live CoinGecko + Solana mainnet RPC; key held server-side in Vercel env vars).
 
@@ -41,11 +46,15 @@ Optional: `node --env-file=.env server.js` after copying `.env.example`.
 
 **Production:** https://signal-ledger-red.vercel.app (Vercel, `api/index.mjs` adapter + `vercel.json`; `COINGECKO_API_KEY` is a sensitive server-side env var).
 
-Try it live:
-- Movers: https://signal-ledger-red.vercel.app/lookup?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
-- Fill forensics: https://signal-ledger-red.vercel.app/forensic?signature=4Sd5cJ7SFLfKG3mTkeeMxk2hHSgmTpqGRNKGAw97rQFscVfYri4wvfdrDyPRxLEZ5nsaq8Mzj3KNgYCTGavaE5C1
+Try it live (each link opens on the first hit):
+- Movers (BONK): https://signal-ledger-red.vercel.app/lookup?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+- Wallet hidden-slippage scan: https://signal-ledger-red.vercel.app/forensic?wallet=5XyDTJZXBQ1ToHr1UZZLuECGFqDC3ZGuveLZGk3CQ4iE (live, so results change as the wallet trades)
+- Single swap forensics: https://signal-ledger-red.vercel.app/forensic?signature=4Sd5cJ7SFLfKG3mTkeeMxk2hHSgmTpqGRNKGAw97rQFscVfYri4wvfdrDyPRxLEZ5nsaq8Mzj3KNgYCTGavaE5C1
+- Labeled fixtures: https://signal-ledger-red.vercel.app/d/demo-sol · https://signal-ledger-red.vercel.app/d/demo-wallet
 
-Digest snapshots are process-local; a `/d/...` link can expire if a later request lands on a different serverless instance. Re-run the lookup to regenerate it. The hosted URL is not a substitute for a public GitHub repo on Earn.
+Append `?format=markdown` to any `/d/...` link for the Markdown export, or `?format=card` for the SVG card.
+
+**Permalinks are stateless.** A lookup redirects to `/d/v1.<payload>.<mac>`, where the payload is the deflated snapshot (market data, or each fill plus the exact closed candle it was matched to) and the MAC is an HMAC-SHA256 tag (key: `SIGNAL_LINK_SECRET`, server-side only). Any instance re-derives the identical page, Markdown and card from the link. Tampered links return 404. The hosted URL is not a substitute for a public GitHub repo on Earn.
 
 ---
 
@@ -59,15 +68,16 @@ Digest snapshots are process-local; a `/d/...` link can expire if a later reques
 - Every HTML page footer and Markdown export: **Data by CoinGecko API**.
 - Fixtures label simulated figures and cite endpoint *documentation* only — not a claim that those numbers were fetched.
 
-`GET /v1/config` reports `hasCoinGeckoKey` (boolean only).
+`GET /v1/config` reports `hasCoinGeckoKey` (boolean only), plus `liveWalletScan` and `permalinks` capability flags.
 
 ---
 
 ## How Solana is used
 
-- Read-only. No wallet adapter, no signing, no swap execution.
+- Read-only. Paste an address or signature; no signing, no swap execution.
 - **Fixtures:** real mint pubkeys (e.g. wrapped SOL, USDC) with simulated prices/fills.
 - **Live forensic:** allowlisted official mainnet RPC (`SOLANA_RPC_URL` → `api.mainnet-beta.solana.com` or `api.mainnet.solana.com`) `getTransaction` (jsonParsed) for a pasted **USDC-paired** swap signature. Fee payer must show opposite USDC and single other-mint deltas; USD notional from the USDC leg.
+- **Live wallet scan:** `getSignaturesForAddress` (limit 10, optional `before` cursor for “Scan 10 older transactions”) + `getTransaction` (jsonParsed) per signature, with 3-way concurrency and 429 back-off. Only swaps where *this wallet* owns opposite-direction USDC and exactly one other token delta are priced; failed transactions, transfers and multi-token routes are listed as “not treated as USDC-paired swaps” with a reason.
 - Network badge / copy: mainnet-beta honesty for live path; fixtures are illustrative.
 
 ---
@@ -84,17 +94,17 @@ Captured at 1440×900 from the live deploy (https://signal-ledger-red.vercel.app
 
 | # | Shot | File |
 |---|------|------|
-| 1 | Home: two research paths | [`01-home.png`](docs/screenshots/01-home.png) |
-| 2 | Live BONK movement digest (completed hourly closes, CoinGecko source + timestamp) | [`02-move-digest.png`](docs/screenshots/02-move-digest.png) |
-| 3 | Live swap forensics: a real Solana fill matched to the last closed CoinGecko minute candle ($0.42 adverse, +26.3 bps) | [`03-forensic-demo.png`](docs/screenshots/03-forensic-demo.png) |
-| 4 | Fail-closed: a wallet address (live history scan not enabled) gets a clear unavailable page, no invented numbers | [`04-fail-closed.png`](docs/screenshots/04-fail-closed.png) |
+| 1 | Home: market digest + wallet / swap forensics | [`01-home.png`](docs/screenshots/01-home.png) |
+| 2 | Live BONK movement digest with **Download Shareable Card** (completed hourly closes, CoinGecko source + timestamp) | [`02-move-digest.png`](docs/screenshots/02-move-digest.png) |
+| 3 | Live **wallet hidden-slippage digest** for a real mainnet wallet: 10 transactions scanned, 2 USDC-paired JTO swaps, 1 matched to a closed CoinGecko minute candle (+52.6 bps, $0.1992 adverse), 1 unpriced | [`03-forensic-demo.png`](docs/screenshots/03-forensic-demo.png) |
+| 4 | Fail-closed per swap: the unmatched swap stays **Unpriced** with its reason (nearest traded candle too old), plus the shareable card preview | [`04-fail-closed.png`](docs/screenshots/04-fail-closed.png) |
 
 ![Home](docs/screenshots/01-home.png)
 ![Move digest](docs/screenshots/02-move-digest.png)
 ![Forensics](docs/screenshots/03-forensic-demo.png)
 ![Fail-closed](docs/screenshots/04-fail-closed.png)
 
-Markdown exports from `/d/demo-sol?format=markdown` and `/d/demo-wallet?format=markdown` are also judge-reproducible artifacts.
+Markdown exports from `/d/demo-sol?format=markdown` and `/d/demo-wallet?format=markdown` are also judge-reproducible artifacts. Screenshots 2–4 were captured on Dec 12, 2026 from live data, so a fresh scan will show newer numbers.
 
 ---
 
@@ -119,7 +129,10 @@ Full storyboard: [docs/demo-script.md](docs/demo-script.md).
 | How Solana is used | Yes |
 | Attribution visible | Yes (every page footer + Markdown) |
 | Fail-closed without key | Yes (`npm run smoke:live`) |
-| Live candle match | **Proven** with bound `COINGECKO_API_KEY` via `npm run smoke:live` |
+| Live candle match | **Proven** with bound `COINGECKO_API_KEY` via `npm run smoke:live` and live on Vercel |
+| Wallet-level scan | **Live** (`/forensic?wallet=<pubkey>`): aggregated digest, per-swap table, Markdown + card |
+| Permalinks survive cold starts | **Yes**: signed stateless `/d/v1.…` links (tests cover a fresh instance rendering the identical page) |
+| Shareable card | **Yes**: PNG (in-browser) + SVG on every digest/report |
 | Public GitHub for Earn | **Blocked until repo visibility → public** |
 | ≤3 min video | Capture from demo script (Royale); optional live-match clip when key is set |
 
@@ -127,6 +140,6 @@ Full storyboard: [docs/demo-script.md](docs/demo-script.md).
 
 ## Status and gaps
 
-Working locally: SOL/USDC fixture digests, forensics fixture, Markdown export, fail-closed without key, and **live** USDC-paired swap ↔ CoinGecko closed minute candle match when `COINGECKO_API_KEY` is bound (`npm run smoke:live`). Still out of scope: whole-wallet scan, durable digest store, OG images, public video, top-movers feed.
+Working live: SOL/USDC fixture digests, live mint digests, single-swap and **wallet-level** USDC-paired forensics against closed CoinGecko minute candles, Markdown export, shareable PNG/SVG cards, stateless signed permalinks, and fail-closed behavior without a key. Wallet scans cover USDC-paired swaps only (SOL-routed swaps that unwrap native SOL are listed as not priced rather than estimated). Still out of scope: top-movers feed, public video.
 
 Track: [Long Tail Analytics](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) · Submit by **15 Dec 2026 23:59:59 UTC**.

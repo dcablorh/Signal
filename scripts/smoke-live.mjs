@@ -122,7 +122,7 @@ try {
       const matched = page.ok && /LIVE SWAP \/ MATCHED/.test(html);
       const unpriced = page.ok && /LIVE SWAP \/ UNPRICED/.test(html);
       let markdown = '';
-      if (page.ok && page.url.includes('/d/live-swap-')) {
+      if (page.ok && /\/d\/v1\./.test(page.url)) {
         markdown = await (await fetch(page.url + '?format=markdown')).text();
       }
       const htmlAdverse = html.match(/\$[\d,.]+ adverse/)?.[0] || null;

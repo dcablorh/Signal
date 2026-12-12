@@ -26,3 +26,32 @@ for (const link of document.querySelectorAll('[data-export]')) {
     if (status) status.textContent='Download requested. Check your browser’s downloads.';
   });
 }
+
+// Shareable card: rasterize the server-rendered SVG card to a 2x PNG in the browser.
+// Without JS (or if rasterizing fails) the link still opens the SVG card itself.
+for (const link of document.querySelectorAll('a[data-card]')) {
+  link.addEventListener('click', async event => {
+    event.preventDefault();
+    const status = link.closest('section')?.querySelector('.operation-status');
+    if (status) status.textContent = 'Rendering shareable card…';
+    try {
+      const image = new Image();
+      await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = link.href; });
+      const canvas = document.createElement('canvas');
+      canvas.width = 2400; canvas.height = 1260;
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('empty');
+      const save = document.createElement('a');
+      save.href = URL.createObjectURL(blob);
+      save.download = link.dataset.filename || 'signal-ledger-card.png';
+      document.body.append(save);
+      save.click();
+      save.remove();
+      setTimeout(() => URL.revokeObjectURL(save.href), 5000);
+      if (status) status.textContent = 'Card saved as PNG. Check your browser’s downloads.';
+    } catch {
+      window.location.assign(link.href);
+    }
+  });
+}

@@ -6,7 +6,11 @@ import { chartPath, marketPath, SOL, USDC, audit, demoFills, demoReferences, fix
 import { auditMarkdown, auditPage, moveMarkdown, movePage } from '../lib/presentation.js';
 import { createCoinGecko, minuteReferencePath } from '../lib/coingecko.js';
 import { normalizePoolCandles, selectClosedReference, usdPerToken } from '../lib/pool-reference.js';
-import { extractUsdcPairedFill, createSwapVerifier } from '../lib/swap-verify.js';
+import { extractUsdcPairedFill, createSwapVerifier, createWalletScanner } from '../lib/swap-verify.js';
+import { combineAudits, walletSummary } from '../lib/domain.js';
+import { createPermalinks } from '../lib/permalink.js';
+import { moveCard, walletCard } from '../lib/card.js';
+import { walletMarkdown, walletPage } from '../lib/presentation.js';
 import { isSignature } from '../lib/solana.js';
 
 test('mints must decode to exactly 32 bytes',()=>{
@@ -121,7 +125,6 @@ test('forensics supports demo only and exports actual totals',async()=>{
   assert.match(auditHtml,/\$50\.00 adverse/);
   assert.match(auditHtml,/3 of 4 sample fills priced; 1 excluded/);
   assert.match(auditHtml,/pool-ohlcv-contract-address/);
-  assert.equal((await fetch(origin+'/forensic?wallet='+SOL)).status,501);
   const md=await fetch(origin+'/d/demo-wallet?format=markdown');
   const content=await md.text();
   assert.match(content,/\$4\.00 · 3\/4 priced/);
@@ -133,7 +136,7 @@ test('forensics supports demo only and exports actual totals',async()=>{
 });
 test('live route freezes data for page and download, escapes token names',async()=>{
   const r=await fetch(origin+'/lookup?mint='+SOL);
-  assert.match(r.url,/\/d\/live-[a-f0-9]{24}$/);
+  assert.match(r.url,/\/d\/v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{24}$/);
   assert.match(await r.text(),/&lt;b&gt;Mock&lt;\/b&gt;/);
   assert.match(await (await fetch(r.url+'?format=markdown')).text(),/\+100\.00%/);
   assert.equal(lookups,1);
@@ -346,7 +349,7 @@ test('live forensic route freezes page and markdown from one verified swap', asy
   const base = 'http://127.0.0.1:' + local.address().port;
   try {
     const page = await fetch(base + '/forensic?signature=' + liveSig);
-    assert.match(page.url, /\/d\/live-swap-[a-f0-9]{24}$/);
+    assert.match(page.url, /\/d\/v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{24}$/);
     const html = await page.text();
     assert.match(html, /LIVE SWAP \/ MATCHED/);
     assert.match(html, /\$0\.06/);
@@ -373,4 +376,177 @@ test('live forensic route freezes page and markdown from one verified swap', asy
   } finally {
     await new Promise(resolve => local.close(resolve));
   }
+});
+
+
+// ---- Stateless permalinks, wallet forensic aggregation, shareable cards ----
+
+async function listen(app) {
+  app.listen(0, '127.0.0.1');
+  await once(app, 'listening');
+  return {base: 'http://127.0.0.1:' + app.address().port, close: () => new Promise(resolve => app.close(resolve))};
+}
+const mockMarket = mint => ({mode:'live',asset:{mint,symbol:'BONK',display:'Bonk',volume:5,reserve:4,spot:2},
+  pricePoints:[{time:Date.parse('2026-12-10T10:00:00Z'),price:1},{time:Date.parse('2026-12-10T11:00:00Z'),price:1.25}],
+  token:{kind:'CoinGecko API',endpoint:marketPath(mint),asOf:'2026-12-10T12:00:00Z',documentation:'https://docs.coingecko.com/reference/token-data-contract-address'},
+  chart:{kind:'CoinGecko API',endpoint:chartPath(mint),asOf:'2026-12-10T12:00:00Z',documentation:'https://docs.coingecko.com/reference/token-ohlcv-token-address'}});
+
+test('permalinks are signed, tamper-evident and need no shared memory', () => {
+  const a = createPermalinks('secret-a');
+  const token = a.seal({v: 1, k: 'move', m: {x: 1}});
+  assert.deepEqual(a.open(token), {v: 1, k: 'move', m: {x: 1}});
+  assert.deepEqual(createPermalinks('secret-a').open(token), {v: 1, k: 'move', m: {x: 1}});
+  assert.equal(createPermalinks('secret-b').open(token), null);
+  const [p, body, mac] = token.split('.');
+  assert.equal(a.open([p, body.slice(0, -2) + (body.endsWith('AA') ? 'BB' : 'AA'), mac].join('.')), null);
+  assert.equal(a.open('live-0123456789abcdef01234567'), null);
+});
+
+test('a digest permalink renders on the first hit of a fresh (cold) instance, page and export match', async () => {
+  let calls = 0;
+  const warm = await listen(makeServer({linkSecret: 'shared', live: async mint => { calls++; return mockMarket(mint); }}));
+  const cold = await listen(makeServer({linkSecret: 'shared', live: async () => { throw new Error('cold instance must not refetch'); }}));
+  const other = await listen(makeServer({linkSecret: 'different', live: async mint => mockMarket(mint)}));
+  try {
+    const first = await fetch(warm.base + '/lookup?mint=' + SOL);
+    assert.equal(first.status, 200);
+    const path = new URL(first.url).pathname;
+    const html = await (await fetch(cold.base + path)).text();
+    assert.match(html, /\+25\.00%/);
+    assert.match(html, /Data by CoinGecko API/);
+    assert.match(html, /Download Shareable Card/);
+    const md = await fetch(cold.base + path + '?format=markdown');
+    assert.equal(md.status, 200);
+    assert.match(await md.text(), /\+25\.00%/);
+    const card = await fetch(cold.base + path + '?format=card');
+    assert.equal(card.status, 200);
+    assert.match(card.headers.get('content-type'), /image\/svg\+xml/);
+    const svg = await card.text();
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="1200" height="630"/);
+    assert.match(svg, /\+25\.00%/);
+    assert.match(svg, /Data by CoinGecko API/);
+    assert.doesNotMatch(svg, /<script|<style|href=/);
+    assert.equal(calls, 1);
+    assert.equal((await fetch(other.base + path)).status, 404);
+    const direct = await fetch(warm.base + '/lookup?mint=' + SOL + '&format=markdown');
+    assert.match(direct.headers.get('content-disposition'), /attachment/);
+  } finally {
+    await warm.close(); await cold.close(); await other.close();
+  }
+});
+
+const walletUnderTest = sampleWallet;
+const sig = n => (String(n).repeat(88)).slice(0, 87) + 'A';
+const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
+function walletTx({mint, tokenDelta, usdcDelta, blockTime, owner = walletUnderTest, feePayer = 'So11111111111111111111111111111111111111112'}) {
+  const rows = (pre) => [
+    {accountIndex: 1, owner, mint, uiTokenAmount: {uiAmountString: String(pre ? 1000 : 1000 + tokenDelta)}},
+    {accountIndex: 2, owner, mint: USDC, uiTokenAmount: {uiAmountString: String(pre ? 500 : 500 + usdcDelta)}},
+  ];
+  return {blockTime, meta: {err: null, preTokenBalances: rows(true), postTokenBalances: rows(false)},
+    transaction: {message: {accountKeys: [{pubkey: feePayer}]}}};
+}
+function walletMocks({cgFails = false} = {}) {
+  const t0 = Date.parse('2026-12-11T09:15:30Z') / 1000;
+  const txs = {
+    [sig(1)]: walletTx({mint: sampleMint, tokenDelta: 100, usdcDelta: -10.1, blockTime: t0}),          // buy at 0.101 vs 0.1 → +100 bps adverse
+    [sig(2)]: walletTx({mint: sampleMint, tokenDelta: -50, usdcDelta: 5.1, blockTime: t0 - 600}),      // sell at 0.102 vs 0.1 → favorable
+    [sig(3)]: walletTx({mint: BONK, tokenDelta: 10, usdcDelta: -1, blockTime: t0 - 1200}),             // no candle → unpriced
+    [sig(4)]: walletTx({mint: sampleMint, tokenDelta: 5, usdcDelta: 1, blockTime: t0 - 1800}),         // same direction → skipped
+  };
+  const rpc = {
+    getSignaturesForAddress: async (address, {limit, before}) => {
+      assert.equal(address, walletUnderTest);
+      assert.equal(limit, 10);
+      return {signatures: [sig(1), sig(2), sig(3), sig(4), sig(5)].map((s, i) => ({signature: s, failed: i === 4, blockTime: null})),
+        source: {kind: 'Solana RPC', endpoint: 'rpc#getSignaturesForAddress', documentation: 'https://solana.com/docs/rpc/http/getsignaturesforaddress', asOf: '2026-12-11T10:00:00.000Z'}};
+    },
+    getTransaction: async s => ({tx: txs[s], source: {}}),
+  };
+  const cg = {
+    hasKey: true,
+    minuteReferences: async (mint, beforeMs) => {
+      if (cgFails || mint === BONK) return {candles: [], source: {kind: 'CoinGecko API', endpoint: '/x', documentation: 'd', asOf: 'now'}};
+      const closeStart = Math.floor(beforeMs / 60_000) * 60 - 60;
+      const candles = normalizePoolCandles({mint, currency: 'usd', timeframe: 'minute', aggregate: 1,
+        response: {meta: {base: {address: mint}}, data: {attributes: {ohlcv_list: [[closeStart, 0.1, 0.1, 0.1, 0.1, 9], [closeStart + 60, 0.5, 0.5, 0.5, 0.5, 9]]}}},
+        source: {kind: 'CoinGecko API', endpoint: minuteReferencePath(mint, Math.floor(beforeMs / 1000)), documentation: 'd', asOf: '2026-12-11T10:00:01.000Z'}});
+      return {candles, symbol: 'DEMO', source: candles[0].source};
+    },
+  };
+  return {rpc, cg};
+}
+
+test('combineAudits and walletSummary aggregate priced rows only, weighting bps by reference notional', () => {
+  const a = audit([{...exampleFill}], normalize([minute(1, 100)]));
+  const b = audit([{...exampleFill, side: 'sell', units: 1, valueUsd: 103}], normalize([minute(1, 100)]));
+  const c = audit([{...exampleFill, units: 1, valueUsd: 1}], []);
+  const s = walletSummary(combineAudits([a, b, c]));
+  assert.equal(s.swaps, 3);
+  assert.equal(s.matched, 2);
+  assert.equal(s.unpriced, 1);
+  assert.equal(s.adverseUsd, 4);
+  assert.equal(s.favorableUsd, 3);
+  assert.equal(s.netUsd, 1);
+  assert.equal(s.referenceNotionalUsd, 300);
+  assert.equal(s.netBps, 1 / 300 * 10_000);
+  assert.equal(walletSummary(combineAudits([c])).netBps, null);
+});
+
+test('wallet scan prices USDC swaps against closed candles, keeps unpriced honest, skips non-swaps', async () => {
+  const {rpc, cg} = walletMocks();
+  const report = await createWalletScanner({cg, rpc, clock: () => Date.parse('2026-12-11T10:00:02Z')})(walletUnderTest);
+  const s = walletSummary(report.result);
+  assert.equal(report.scanned, 5);
+  assert.equal(s.swaps, 3);
+  assert.equal(s.matched, 2);
+  assert.equal(s.unpriced, 1);
+  assert.equal(report.skipped.length, 2);
+  assert.deepEqual(report.skipped.map(k => k.reason).sort(), ['failed_or_missing_tx', 'not_a_usdc_swap']);
+  assert.ok(Math.abs(s.adverseUsd - 0.1) < 1e-9);
+  assert.ok(Math.abs(s.favorableUsd - 0.1) < 1e-9);
+  const unpriced = report.entries.find(e => !e.row.ref);
+  assert.equal(unpriced.row.disadvantage, null);
+  assert.match(unpriced.reason, /No traded CoinGecko minute candle/);
+  const md = walletMarkdown(report);
+  assert.match(md, /USDC-paired swaps: 3/);
+  assert.match(md, /Matched to a closed candle: 2/);
+  assert.match(md, /Unpriced: No traded CoinGecko/);
+  assert.match(md, /Data by CoinGecko API/);
+  const html = walletPage(report, '/d/x');
+  assert.match(html, /LIVE WALLET SCAN \/ 2\/3 MATCHED/);
+  assert.match(html, /Download Shareable Card/);
+  assert.match(walletCard(report), /Data by CoinGecko API/);
+  await assert.rejects(createWalletScanner({cg: createCoinGecko({}), rpc})(walletUnderTest), {status: 503});
+});
+
+test('wallet scan route seals the digest; a cold instance renders identical page, Markdown and card', async () => {
+  const {rpc, cg} = walletMocks();
+  const warm = await listen(makeServer({cg, rpc, linkSecret: 'shared'}));
+  const cold = await listen(makeServer({cg: {hasKey: true}, rpc: {}, linkSecret: 'shared'}));
+  try {
+    const res = await fetch(warm.base + '/forensic?wallet=' + walletUnderTest);
+    assert.equal(res.status, 200);
+    const path = new URL(res.url).pathname;
+    const warmHtml = await res.text();
+    const coldHtml = await (await fetch(cold.base + path)).text();
+    assert.equal(coldHtml, warmHtml);
+    assert.match(coldHtml, /\$0\.10 adverse across 2 swaps/);
+    const md = await (await fetch(cold.base + path + '?format=markdown')).text();
+    assert.match(md, /Adverse execution: \$0\.10 /);
+    const card = await (await fetch(cold.base + path + '?format=card')).text();
+    assert.match(card, /WALLET HIDDEN-SLIPPAGE DIGEST/);
+    assert.match(card, /Data by CoinGecko API/);
+    assert.equal((await fetch(warm.base + '/forensic?wallet=' + walletUnderTest + '&before=bad')).status, 400);
+  } finally {
+    await warm.close(); await cold.close();
+  }
+});
+
+test('move card renders headline, attribution and fixture label', () => {
+  const demo = fixtureMarket(demoAssets[0]);
+  const svg = moveCard(demo, movement(demo.pricePoints));
+  assert.match(svg, /\+7\.89%/);
+  assert.match(svg, /ILLUSTRATIVE FIXTURE/);
+  assert.match(svg, /Data by CoinGecko API/);
 });

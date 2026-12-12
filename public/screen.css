@@ -100,3 +100,14 @@ details[open] p { animation: evidence-reveal var(--reveal) var(--ease) both; }
 @media(max-width:710px) { .hero,.paths { grid-template-columns: 1fr; } .cover-visual { max-width: 480px; } }
 @media(max-width:390px) { body>header,main,footer { width: calc(100% - 28px); } .site { gap: 9px; } h1 { font-size: clamp(2.65rem, 13vw, 3.8rem); } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation: none !important; transition: none !important; } .button:active,button:active,.asset:active { transform: none; } }
+
+/* Wallet digest stats + shareable card */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 18px; }
+.stats div { border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); padding: 12px 14px; }
+.stats dt { color: var(--quiet); font: 700 .68rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.stats dd { margin: 4px 0 0; font: 500 1.45rem/1.15 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.card-panel { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(16px, 3vw, 32px); align-items: center; margin-top: 16px; }
+.card-preview { display: block; width: 100%; height: auto; border: 1px solid var(--hard-line); box-shadow: 6px 6px 0 #e3d5bf; }
+.skipped { margin: 10px 0 0; padding-left: 18px; color: var(--quiet); font-size: .9rem; }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .card-panel { grid-template-columns: 1fr; } }
+.card-button { gap: 10px; border: 1px solid var(--wine); border-radius: 4px; padding: 9px 15px; text-decoration: none; }
