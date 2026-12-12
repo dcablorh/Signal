@@ -31,7 +31,7 @@ npm start
 |---------|---------|
 | `npm test` | Unit + HTTP fixture/live-mock tests (no key, no browser) |
 | `npm start` | App on `http://127.0.0.1:3000` |
-| `npm run smoke:live` | Proves fail-closed without key; live match only if key is bound |
+| `npm run smoke:live` | Fail-closed without key; with `COINGECKO_API_KEY` proves a live USDC swap ↔ closed candle match |
 
 Optional: `node --env-file=.env server.js` after copying `.env.example`.
 
@@ -92,8 +92,8 @@ Full storyboard: [docs/demo-script.md](docs/demo-script.md).
 1. **0:00–0:20** — Problem: charts without evidence; wallets without fill tax. Open Signal / Ledger; point to footer **Data by CoinGecko API**.
 2. **0:20–1:10** — Open **SOL** example → measured move, volume/reserves, open a source disclosure, download Markdown. State clearly: fixture / not causation.
 3. **1:10–2:10** — Forensics → **demo-wallet** → $50 adverse, $4 favorable separate, 3/4 priced, 1 unpriced; explain closed-candle rule; download Markdown; page totals match export.
-4. **2:10–2:50** — Paste any confirmed swap **signature** (or the smoke sample) **without** a CoinGecko key → show fail-closed message (“credentials are not configured”). Do **not** claim a live candle match.
-5. **2:50–3:00** — Analytics track only; repo must be **public** for Earn; optional live key is stretch after submit package is solid.
+4. **2:10–2:50** — Without a key: paste a signature → fail-closed credentials message. With `COINGECKO_API_KEY`: show `LIVE SWAP / MATCHED` (or unpriced) from a real closed candle — never invent a match.
+5. **2:50–3:00** — Analytics track only; repo must be **public** for Earn.
 
 ---
 
@@ -106,14 +106,14 @@ Full storyboard: [docs/demo-script.md](docs/demo-script.md).
 | How Solana is used | Yes |
 | Attribution visible | Yes (every page footer + Markdown) |
 | Fail-closed without key | Yes (`npm run smoke:live`) |
-| Live candle match | Deferred (key not bound) — do not claim |
+| Live candle match | **Proven** with bound `COINGECKO_API_KEY` via `npm run smoke:live` |
 | Public GitHub for Earn | **Blocked until repo visibility → public** |
-| ≤3 min video | Capture from demo script (Royale) |
+| ≤3 min video | Capture from demo script (Royale); optional live-match clip when key is set |
 
 ---
 
 ## Status and gaps
 
-Working locally: SOL/USDC fixture digests, forensics fixture, Markdown export, fail-closed live wiring, mocked connector tests. Live matched swap-vs-candle is **implemented but unproven** until `COINGECKO_API_KEY` is bound. Still out of scope: whole-wallet scan, durable digest store, OG images, public video, top-movers feed.
+Working locally: SOL/USDC fixture digests, forensics fixture, Markdown export, fail-closed without key, and **live** USDC-paired swap ↔ CoinGecko closed minute candle match when `COINGECKO_API_KEY` is bound (`npm run smoke:live`). Still out of scope: whole-wallet scan, durable digest store, OG images, public video, top-movers feed.
 
 Track: [Long Tail Analytics](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) · Submit by **15 Dec 2026 23:59:59 UTC**.
