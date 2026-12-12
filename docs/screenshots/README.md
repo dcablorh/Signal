@@ -1,5 +1,5 @@
 # Screenshots
 
-Captured at 1440x900 from the live Vercel deploy with live CoinGecko data. See the root README Screenshots section for what each PNG shows.
+These 1440×900 images are dated captures of the previous Signal / Ledger interface on the live deployment. They document the historical CoinGecko run described in the project README, not Minute Record’s latest layout. For a fresh independent check, start with the exact-mint and signature URLs in the live walkthrough; do not infer current prices from the screenshots.
 
-Never capture screens that show an API key.
+Never capture API keys.

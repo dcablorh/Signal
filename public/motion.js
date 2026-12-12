@@ -8,6 +8,7 @@ for (const form of forms) {
     const lookup = form.dataset.operation === 'lookup';
     const ticker = form.querySelector('input').value.trim().toLowerCase();
     form.dataset.pending = 'true';
+    form.setAttribute('aria-busy','true');
     form.querySelector('button').setAttribute('aria-disabled','true');
     status.textContent = lookup && !['sol','usdc'].includes(ticker)
       ? 'Checking whether market data is available…' : 'Opening the requested report…';
@@ -16,6 +17,7 @@ for (const form of forms) {
 window.addEventListener('pageshow', () => {
   for (const form of forms) {
     delete form.dataset.pending;
+    form.removeAttribute('aria-busy');
     form.querySelector('button').removeAttribute('aria-disabled');
     form.querySelector('.operation-status').textContent = '';
   }
@@ -33,6 +35,8 @@ for (const link of document.querySelectorAll('a[data-card]')) {
   link.addEventListener('click', async event => {
     event.preventDefault();
     const status = link.closest('section')?.querySelector('.operation-status');
+    if (link.getAttribute('aria-disabled') === 'true') return;
+    link.setAttribute('aria-disabled','true');
     if (status) status.textContent = 'Rendering shareable card…';
     try {
       const image = new Image();
@@ -44,14 +48,16 @@ for (const link of document.querySelectorAll('a[data-card]')) {
       if (!blob) throw new Error('empty');
       const save = document.createElement('a');
       save.href = URL.createObjectURL(blob);
-      save.download = link.dataset.filename || 'signal-ledger-card.png';
+      save.download = link.dataset.filename || 'minute-record-card.png';
       document.body.append(save);
       save.click();
       save.remove();
       setTimeout(() => URL.revokeObjectURL(save.href), 5000);
-      if (status) status.textContent = 'Card saved as PNG. Check your browser’s downloads.';
+      if (status) status.textContent = 'PNG download requested. Check your browser’s downloads.';
     } catch {
-      window.location.assign(link.href);
+      if (status) status.textContent = 'PNG conversion is unavailable. Use Download SVG instead.';
+    } finally {
+      link.removeAttribute('aria-disabled');
     }
   });
 }

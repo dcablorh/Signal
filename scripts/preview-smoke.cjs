@@ -3,8 +3,8 @@ const {once}=require('node:events');
 const {readFile}=require('node:fs/promises');
 const {extname,resolve}=require('node:path');
 const {createServer}=require('node:http');
-const {chromium}=require('playwright');
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.md':'text/markdown'};
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.md':'text/markdown','.svg':'image/svg+xml'};
 const directory=resolve(process.argv[2] ?? 'dist/signal-ledger');
 (async()=>{
   const server=createServer(async(req,res)=>{
@@ -17,7 +17,7 @@ const directory=resolve(process.argv[2] ?? 'dist/signal-ledger');
   const prefix='http://127.0.0.1:'+server.address().port+'/signal-ledger/';
   let browser;
   try{
-    browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true});
+    browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,ignoreDefaultArgs:process.env.QA_USE_SHM?['--disable-dev-shm-usage']:[]});
     for(const width of [375,1280]){
       const page=await browser.newPage({viewport:{width,height:900},acceptDownloads:true,reducedMotion:'reduce'});
       await page.route('**/*',route=>{assert.ok(route.request().url().startsWith(prefix));return route.continue();});
@@ -42,6 +42,7 @@ const directory=resolve(process.argv[2] ?? 'dist/signal-ledger');
       await mint.fill('UNKNOWN');
       await mint.press('Enter');
       await page.getByText('Only the SOL and USDC fixtures are available in this preview.').waitFor();
+      await page.getByLabel('Demo wallet reference').fill('demo-wallet');
       await page.getByRole('button',{name:'Run audit'}).click();
       await page.getByRole('heading',{name:'$50.00 adverse.'}).waitFor();
       const [audit]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'Download Markdown'}).click()]);

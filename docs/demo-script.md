@@ -1,13 +1,12 @@
-# Demo walkthrough (≤3 minutes, fail-closed judge path)
+# Minute Record: live walkthrough (≤3 minutes)
 
-Record this without a CoinGecko key. Do not claim a live candle match.
+Use the signed-out hosted demo. The deployed interface may still say Signal / Ledger. The public repository slug remains `dcablorh/Signal`. No wallet connection, signing, trading, or API key entry on screen.
 
-1. **0:00–0:20** — Charts don’t explain moves; wallets don’t show fill tax. Open Signal / Ledger. Point to **Data by CoinGecko API** in the footer. Analytics / read-only — no trading.
-2. **0:20–1:10** — Click **SOL** (labeled example). Show the close path, volume and reserves, open one source disclosure, download Markdown. Say out loud: simulated figures; not a cause.
-3. **1:10–2:10** — Forensics → enter **demo-wallet**. Show $50 adverse vs $4 favorable, 3 of 4 priced, one unpriced. Explain: last traded candle closed before the fill (≤180s); containing and zero-volume bars ignored. Download Markdown; confirm totals match the page.
-4. **2:10–2:50** — Paste a Solana **swap signature** with **no** `COINGECKO_API_KEY`. Show the fail-closed screen: credentials not configured / live verification unavailable. Never invent a match.
-5. **2:50–3:00** — Closing: shareable digests; Solana long-tail grounded; GitHub must be **public** for Earn submit. Optional live key is a later proof, not required for this tape.
+1. **0:00–0:20 · Open the app.** Explain that the project links a token move or fill to the exact data used. Show the CoinGecko attribution and note that research is read-only.
+2. **0:20–1:15 · Open the live [BONK movement digest](https://signal-ledger-red.vercel.app/lookup?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263).** Confirm **LIVE SNAPSHOT**, show the completed hourly closes, then expand a source and its cutoff. Trading activity and liquidity are context, not proof of causation. Export Markdown.
+3. **1:15–2:25 · Open the [fixed mainnet swap](https://signal-ledger-red.vercel.app/forensic?signature=4Sd5cJ7SFLfKG3mTkeeMxk2hHSgmTpqGRNKGAw97rQFscVfYri4wvfdrDyPRxLEZ5nsaq8Mzj3KNgYCTGavaE5C1).** The Dec 12 signed-out check showed **LIVE SWAP / MATCHED**, one priced and none excluded. Confirm the current result before recording. Show execution versus the candle that finished before the fill, the age at fill time, and the Solana/CoinGecko sources. A benchmark gap is not a fee. If the current result is unpriced, explain why rather than substituting a number.
+4. **2:25–3:00 · Show what can be reused.** Download Markdown and the visual card from the signed report. Copy the browser address to open the same snapshot on a fresh instance; use an exact mint or signature for a new snapshot. End with the [public repository](https://github.com/dcablorh/Signal).
 
-### Optional stretch (only if a key is bound later)
+## If a provider is unavailable
 
-Paste a confirmed USDC-paired swap signature → LIVE SWAP matched or unpriced with Solana + CoinGecko citations → Markdown matches page. Skip this beat if the key is still deferred.
+Show the unavailable or unpriced state honestly. `/v1/config` reports configuration booleans, not service health. No fallback substitutes fixture figures for a failed live result. `/d/demo-sol` and `/d/demo-wallet` are expressly local illustrations for testing the interface, not judge evidence.

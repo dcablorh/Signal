@@ -12,6 +12,7 @@ import { createSwapVerifier, createWalletScanner } from './lib/swap-verify.js';
 
 const css = await readFile(new URL('./public/screen.css', import.meta.url));
 const script = await readFile(new URL('./public/motion.js', import.meta.url));
+const brandMark = await readFile(new URL('./public/minute-record.svg', import.meta.url), 'utf8');
 const demos = new Map(demoAssets.map(a => ['demo-' + a.symbol.toLowerCase(), a]));
 const headers = {
   'Content-Security-Policy':
@@ -99,6 +100,11 @@ export function makeServer({
       if (url.pathname === '/motion.js') {
         start(200, 'text/javascript; charset=utf-8');
         res.end(script);
+        return;
+      }
+      if (url.pathname === '/minute-record.svg') {
+        start(200, 'image/svg+xml; charset=utf-8');
+        res.end(brandMark);
         return;
       }
       if (url.pathname === '/v1/config') {
@@ -208,6 +214,6 @@ function auditDemo() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT || 3000);
   makeServer().listen(port, process.env.HOST || '127.0.0.1', () =>
-    console.log('Signal / Ledger is running on port ' + port),
+    console.log('Minute Record is running on port ' + port),
   );
 }
