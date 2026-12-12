@@ -6,6 +6,8 @@ Read-only Solana research for the Long Tail **Analytics, Data & Media** track.
 
 No signing, trading, or wallet connection. **Analytics listing only.**
 
+**Live demo:** https://signal-ledger-red.vercel.app (live CoinGecko + Solana mainnet RPC; key held server-side in Vercel env vars).
+
 > **Earn submit gate:** This GitHub repository is still **private**. It **must be made public** before Superteam Earn submission. Do not submit a private repo URL.
 
 ---
@@ -37,7 +39,13 @@ Optional: `node --env-file=.env server.js` after copying `.env.example`.
 
 ### Deploy URL
 
-No production deploy URL is claimed in this slice (no secrets bound for hosting). Judges should use **local run** above. A Grok Build / Cursor app publish may be proposed separately for fixture demos; it is not a substitute for a public GitHub repo on Earn.
+**Production:** https://signal-ledger-red.vercel.app (Vercel, `api/index.mjs` adapter + `vercel.json`; `COINGECKO_API_KEY` is a sensitive server-side env var).
+
+Try it live:
+- Movers: https://signal-ledger-red.vercel.app/lookup?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+- Fill forensics: https://signal-ledger-red.vercel.app/forensic?signature=4Sd5cJ7SFLfKG3mTkeeMxk2hHSgmTpqGRNKGAw97rQFscVfYri4wvfdrDyPRxLEZ5nsaq8Mzj3KNgYCTGavaE5C1
+
+Digest snapshots are process-local; a `/d/...` link can expire if a later request lands on a different serverless instance. Re-run the lookup to regenerate it. The hosted URL is not a substitute for a public GitHub repo on Earn.
 
 ---
 
@@ -72,14 +80,19 @@ Effective fill price = USD value / units. Reference = latest same-mint USD candl
 
 ## Screenshots
 
-Placeholders for the ≤3 min video / Earn form (capture after local run):
+Captured at 1440×900 from the live deploy (https://signal-ledger-red.vercel.app).
 
-| # | Shot | Path |
+| # | Shot | File |
 |---|------|------|
-| 1 | Home — two research paths | `docs/screenshots/01-home.png` *(add)* |
-| 2 | SOL fixture digest + source disclosure + attribution footer | `docs/screenshots/02-move-digest.png` *(add)* |
-| 3 | demo-wallet forensics ($50 adverse / 3 of 4 priced) | `docs/screenshots/03-forensic-demo.png` *(add)* |
-| 4 | Live signature without key → fail-closed credentials message | `docs/screenshots/04-fail-closed.png` *(add)* |
+| 1 | Home: two research paths | [`01-home.png`](docs/screenshots/01-home.png) |
+| 2 | Live BONK movement digest (completed hourly closes, CoinGecko source + timestamp) | [`02-move-digest.png`](docs/screenshots/02-move-digest.png) |
+| 3 | Live swap forensics: a real Solana fill matched to the last closed CoinGecko minute candle ($0.42 adverse, +26.3 bps) | [`03-forensic-demo.png`](docs/screenshots/03-forensic-demo.png) |
+| 4 | Fail-closed: a wallet address (live history scan not enabled) gets a clear unavailable page, no invented numbers | [`04-fail-closed.png`](docs/screenshots/04-fail-closed.png) |
+
+![Home](docs/screenshots/01-home.png)
+![Move digest](docs/screenshots/02-move-digest.png)
+![Forensics](docs/screenshots/03-forensic-demo.png)
+![Fail-closed](docs/screenshots/04-fail-closed.png)
 
 Markdown exports from `/d/demo-sol?format=markdown` and `/d/demo-wallet?format=markdown` are also judge-reproducible artifacts.
 
