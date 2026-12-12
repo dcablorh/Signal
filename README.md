@@ -1,51 +1,119 @@
 # Signal / Ledger
 
-Read-only Solana research for the Long Tail **Analytics, Data & Media** track. Create a cited token-movement digest, then see the gap between sample swap fills and a timestamp-aligned benchmark. No signing, trading, or wallet connection.
+Read-only Solana research for the Long Tail **Analytics, Data & Media** track.
 
-## Run
+**One-liner:** When a Solana token moves, get a cited digest; when you audit a fill, see the gap vs the last eligible CoinGecko candle — share the Markdown, don’t invent a cause.
 
-Requires Node 22+; the first slice has no third-party runtime dependencies.
+No signing, trading, or wallet connection. **Analytics listing only.**
+
+> **Earn submit gate:** This GitHub repository is still **private**. It **must be made public** before Superteam Earn submission. Do not submit a private repo URL.
+
+---
+
+## Setup
+
+Requires **Node.js 22+**. No third-party runtime dependencies.
 
 ```sh
+git clone https://github.com/dcablorh/Signal.git
+cd Signal
+cp .env.example .env   # leave secrets empty for the judge fail-closed path
 npm test
 npm start
 # Open http://127.0.0.1:3000
 ```
 
-- Open the SOL example, inspect a source disclosure, and download its Markdown from `/d/demo-sol`. USDC is a second illustrated scenario. Demo token prices and balances are simulated, even though the mint references are real.
-- Enter **demo-wallet** to reproduce **$50.00 adverse**, **$4.00 favorable separately**, with **3 of 4** sample fills priced and **1 excluded**. The unpriced fill stays visible. Download the forensic Markdown from `/d/demo-wallet`.
-- For live market research only, supply your CoinGecko Pro API key in a server-side environment variable and paste a 32-byte Solana mint, such as wrapped SOL (`So11111111111111111111111111111111111111112`). If the live service is unavailable, the app never substitutes fictional figures for live data.
+`.env.example` lists empty secrets only (`COINGECKO_API_KEY=`). Never commit a filled `.env` or a real key. Live CoinGecko calls are optional; fixtures and fail-closed live routes work without a key.
 
-```sh
-# Set COINGECKO_API_KEY through your local environment or host secret manager.
-npm start
-# Or: node --env-file=.env server.js  (copy .env.example first)
-```
+### Local run (authoritative without a public deploy)
 
-### CoinGecko and Solana
+| Command | Purpose |
+|---------|---------|
+| `npm test` | Unit + HTTP fixture/live-mock tests (no key, no browser) |
+| `npm start` | App on `http://127.0.0.1:3000` |
+| `npm run smoke:live` | Fail-closed without key; with `COINGECKO_API_KEY` proves a live USDC swap ↔ closed candle match |
 
-The server uses CoinGecko [token data](https://docs.coingecko.com/reference/token-data-contract-address) and [hourly token candles](https://docs.coingecko.com/reference/token-ohlcv-token-address) on its Solana network. The live adapter uses a fixed CoinGecko Pro host, validates mint shape and returned identity, excludes candles not closed by their original request (including when a cached response spans an hour boundary), limits concurrency and upstream calls per instance, and caches source payloads for 60 seconds. Its credentials never go into the client bundle or report.
+Optional: `node --env-file=.env server.js` after copying `.env.example`.
 
-A live lookup returns a frozen digest URL and Markdown from the same snapshot. These links retain up to 128 records in server memory, for a maximum of 24 hours or until restart; sample links are stable. This is not yet durable hosting.
+### Deploy URL
 
-### Methodology
+No production deploy URL is claimed in this slice (no secrets bound for hosting). Judges should use **local run** above. A Grok Build / Cursor app publish may be proposed separately for fixture demos; it is not a substitute for a public GitHub repo on Earn.
 
-- **Mover:** percentage change between first and last completed hourly close among the returned candles, not a uniform 24-hour price change. 24-hour volume and reserves are accompanying observations with separate provenance, not causal explanations. Token spot may be more current than the final candle. Hourly gaps are not interpolated; malformed, conflicting, and no-trade candle rows are not evidence.
-- **Forensic:** effective fill price = USD value / asset units. Select the latest traded same-mint pool candle (USD per token) whose full interval closed at or before the fill and no more than **180 seconds** earlier. Reject the containing candle, carried-forward zero-volume candles, stale/missing references and mismatched mint or price units. No lookahead. Signed disadvantage = fill USD value minus benchmark USD value for a buy, reversed for a sell. Basis points divide that disadvantage by benchmark USD notional, then multiply by 10,000. Sum only adverse rows into the cost estimate. Report favorable differences separately; exclude missing prices rather than reporting missing values as zero. The sample market reference is a candle close proxy, not a market-wide mid, and no result is a fee or proof of loss. See [method details](docs/methodology.md).
-- **Attribution:** Data by CoinGecko API. Fixture disclosure links to the corresponding endpoint schema and is not a claim that data was fetched.
+---
 
-### Status and gaps
+## How CoinGecko API is used
 
-Working locally: SOL/USDC fixture digests, compare chart, source disclosures, file exports, demo wallet forensics using simulated pool OHLCV rows, and an optional credentialed mover adapter. Connector behavior is tested with mocked responses; no Pro Analyst key was used to certify live access. Arbitrary-wallet trade history, live wallet and live pool reference fetching, public deployment, durable digest storage, a public video, top-movers feed, and OG images are not part of this slice. HTML/CSS and Markdown run without AI, ads, or analytics trackers. [Demo walkthrough](docs/demo-script.md).
+- **Server-only key** via `COINGECKO_API_KEY` (never `NEXT_PUBLIC_` / `VITE_` / client bundle).
+- Allowlisted base URL (`COINGECKO_BASE_URL`, default Pro). Auth header: `x-cg-pro-api-key` (or demo host equivalent).
+- **Movers (live):** [token data by mint](https://docs.coingecko.com/reference/token-data-contract-address) + [hourly token OHLCV](https://docs.coingecko.com/reference/token-ohlcv-token-address) on network `solana`.
+- **Forensics (live signature):** [minute OHLCV](https://docs.coingecko.com/reference/pool-ohlcv-contract-address) for the mint with `before_timestamp` at the fill; last **closed** candle within **180 seconds**, never the containing candle or zero-volume carry-forward.
+- Caching, concurrency limits, mint/identity checks; incomplete or missing data → plain error or **unpriced** row. **No fabricated candles or matches.**
+- Every HTML page footer and Markdown export: **Data by CoinGecko API**.
+- Fixtures label simulated figures and cite endpoint *documentation* only — not a claim that those numbers were fetched.
 
-### Optional desktop and mobile browser smoke
+`GET /v1/config` reports `hasCoinGeckoKey` (boolean only).
 
-With Playwright available locally and a compatible browser installed, run `node scripts/browser-smoke.cjs`. To use an installed browser instead of Playwright-managed Chromium, set `CHROMIUM_PATH`. The smoke visits both flows at 375 and 1440 px, opens an evidence disclosure, checks layout width, and exercises both file downloads, including keyboard activation. The default `npm test` needs no browser or Playwright.
+---
 
-### Motion and feedback
+## How Solana is used
 
-The server-rendered interface uses paper, burgundy, clear chart breaks, readable labels and native disclosures. Controls transition within 180 ms; source notes reveal in 240 ms with 6 px of travel. Reduced motion removes movement and transitions. No scroll animation, autoplay or timed loading overlay runs.
+- Read-only. No wallet adapter, no signing, no swap execution.
+- **Fixtures:** real mint pubkeys (e.g. wrapped SOL, USDC) with simulated prices/fills.
+- **Live forensic:** allowlisted official mainnet RPC (`SOLANA_RPC_URL` → `api.mainnet-beta.solana.com` or `api.mainnet.solana.com`) `getTransaction` (jsonParsed) for a pasted **USDC-paired** swap signature. Fee payer must show opposite USDC and single other-mint deltas; USD notional from the USDC leg.
+- Network badge / copy: mainnet-beta honesty for live path; fixtures are illustrative.
 
-The lookup status appears only after a real form submission. A temporary upstream error offers retry for the same validated mint; insufficient observations have their own empty state. Download feedback says the download was requested, not that the browser saved it. No page requires JavaScript to display a digest or download the server report.
+---
 
-Build the network-free review mirror with `node scripts/build-preview.js /tmp/signal-preview/signal-ledger`. It preserves the relative nested URLs, labels fixtures and source revision, and includes a separate explained gallery for pending, retry, empty and export states (the specimens make no requests). Verify with `CHROMIUM_PATH=/path/to/chromium node scripts/preview-smoke.cjs /tmp/signal-preview/signal-ledger`. The server smoke also checks actual request events against a controlled transport fixture and reads the downloaded Markdown files.
+## Methodology (timestamp alignment)
+
+Effective fill price = USD value / units. Reference = latest same-mint USD candle whose interval **fully closed at or before** the fill and is no more than **180s** earlier. Reject containing candle, zero-volume bars, stale/mismatched mint or units. Adverse bps only enter the tax total; favorable shown separately; unpriced excluded (not zero). Details: [docs/methodology.md](docs/methodology.md).
+
+---
+
+## Screenshots
+
+Placeholders for the ≤3 min video / Earn form (capture after local run):
+
+| # | Shot | Path |
+|---|------|------|
+| 1 | Home — two research paths | `docs/screenshots/01-home.png` *(add)* |
+| 2 | SOL fixture digest + source disclosure + attribution footer | `docs/screenshots/02-move-digest.png` *(add)* |
+| 3 | demo-wallet forensics ($50 adverse / 3 of 4 priced) | `docs/screenshots/03-forensic-demo.png` *(add)* |
+| 4 | Live signature without key → fail-closed credentials message | `docs/screenshots/04-fail-closed.png` *(add)* |
+
+Markdown exports from `/d/demo-sol?format=markdown` and `/d/demo-wallet?format=markdown` are also judge-reproducible artifacts.
+
+---
+
+## ≤3 min demo script (fail-closed judge path)
+
+Full storyboard: [docs/demo-script.md](docs/demo-script.md).
+
+1. **0:00–0:20** — Problem: charts without evidence; wallets without fill tax. Open Signal / Ledger; point to footer **Data by CoinGecko API**.
+2. **0:20–1:10** — Open **SOL** example → measured move, volume/reserves, open a source disclosure, download Markdown. State clearly: fixture / not causation.
+3. **1:10–2:10** — Forensics → **demo-wallet** → $50 adverse, $4 favorable separate, 3/4 priced, 1 unpriced; explain closed-candle rule; download Markdown; page totals match export.
+4. **2:10–2:50** — Without a key: paste a signature → fail-closed credentials message. With `COINGECKO_API_KEY`: show `LIVE SWAP / MATCHED` (or unpriced) from a real closed candle — never invent a match.
+5. **2:50–3:00** — Analytics track only; repo must be **public** for Earn.
+
+---
+
+## Judge checklist
+
+| Check | Status |
+|-------|--------|
+| Setup from README | Yes |
+| How CoinGecko API is used | Yes |
+| How Solana is used | Yes |
+| Attribution visible | Yes (every page footer + Markdown) |
+| Fail-closed without key | Yes (`npm run smoke:live`) |
+| Live candle match | **Proven** with bound `COINGECKO_API_KEY` via `npm run smoke:live` |
+| Public GitHub for Earn | **Blocked until repo visibility → public** |
+| ≤3 min video | Capture from demo script (Royale); optional live-match clip when key is set |
+
+---
+
+## Status and gaps
+
+Working locally: SOL/USDC fixture digests, forensics fixture, Markdown export, fail-closed without key, and **live** USDC-paired swap ↔ CoinGecko closed minute candle match when `COINGECKO_API_KEY` is bound (`npm run smoke:live`). Still out of scope: whole-wallet scan, durable digest store, OG images, public video, top-movers feed.
+
+Track: [Long Tail Analytics](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) · Submit by **15 Dec 2026 23:59:59 UTC**.
