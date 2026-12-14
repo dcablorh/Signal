@@ -4,6 +4,14 @@
 
 **Track:** [Analytics, Data & Media](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/)
 
+### Live finding (real mainnet wallet, scanned Dec 14, 2026 at 20:16 GMT)
+
+**A JTO trader paid $5.57 more than the market on one $718 buy: +78.2 bps worse than the last closed CoinGecko minute candle.** Wallet `CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH` bought 4,600.6 JTO at $0.156066 on Dec 11 when the candle that closed 75 s earlier said $0.154855. Its newer sell stays **unpriced** because the nearest traded candle closed 960 s before the fill, beyond the 180 s limit, so Minute Record refuses to guess.
+
+[![Wallet hidden-slippage card](docs/screenshots/live-wallet-card.svg)](https://signal-ledger-red.vercel.app/d/v1.xZVbr6M2FIX_SuS-tCqTE-6XN5IAUQIpCZcEjkYjA-YSAk4wtzA6_73KtHM6labzUKnqo_e2vbTWt2V_Bj1QaAqUQAEDvF5RCygwAAWszDDDgnPMt7xIlwK760jfe3JojMKE6O09tCdW9zX59DhsAAVqoNALCkRAqbvrlQJ1BBTA2j5qV615ythhELKkleXcc7mKC_ZhLz_iglW7dbtkSNFhvH10-2l9OzvmKhjLKi1MQpzyAItupwVlF9iGnao7dSyLp14MlM-gLOoEKMDBV1jD2dFeAQqgOrnhom6BAvK2vRHl5QXeinkFi7pG7YcItXBOvhyYx7j6KUOtU2Q1bLsGER03apI0iJDZr7MMtW4DawLjtsD17OcLwbUNG4KSXwAFEhx3Fapb-Gx-o_XX1S8JjslLc4tfnr2XDLXkXSjFDfxDCFAAkt9SoABmwQgfaOYDzbnMQqEFheXmMiOE4I0C8Lt9aU7LfPj0DJTXzyB9RlI8A2EtPb7xzRlQgBTZNwUUqWpbputD6--XcS94mXCQel02XJRr6qUWpXiQZDHNEQnKC0sv0XEzcREqbtpu27MGLWxiBlvsAaINaXf-v5uVCijg0uJLiyt0g1KEbEntDrGAzi2vN8V2SHVrOIxMz6RytTIBBR5AAVv3t6cfoACCrldAgQ4onLCgKTACRaTZOc9xMs9SoAUKLcoiI4qSsFgsFm8UaL6O5XeC5BWemcuC-AxyyJ9KewQbRNpZ28AEJbMVLmoDxSWeVUXdtWgWwzq5oll8xQQlM1lYzMgsQilu0KzN0SwtrtfZz9eiKtoZLS1m5Jc5eKO-5cPZ6yRfJs07n6-Fe7liUcKo8lLfWw2_Mg4hT_d-gS2xlAk2RP-M7xHjTzo36pbfpANuBeg29jlGu6OuseHlAWE-yqOBwzEf_x8-Ufd4x7OYCwuJkySW_5OT9BWQIHMiK_PvgF7_rDFfoFFfdzBfVos5zXMSzwkczS1YRpQESuTnHCewMs0x9ILjBfnjP-Fl5wtm8Y73OQhvHylASqC8vgIms4VIeOiu2R3K46G88WX-uHQuzTR5aWid7CLZPVlOfJJ8UeRUxyI1S3gieLmvSc7KW3UDm1YxvO-N3Dt5m80YxOmje76J-FNHkvjTFWXgI_UK-GiyrYPVuHduQllLH3XrEOya7TEc12FwuVhBBTkTe7V6SfqUnSKzsoQ64YvbhhxPjOZu9oFmW-ZDHrjdaOPjydzcK2H7fEOqqMg63JFPLS5R_Zckc9rvalU6njc9j-qo2jjk7iTd3Qsjc0L8oUsrzO_8juFzw9Z1MeBz-uQwqREOO-fYbmIhMe6sXnqbfLeXSuNyyZYVDL_j7lwUcGrcrew8qodnyijBRS34F7J0M-LQQbwcH6Z633LWuNI1dAyj_a3xg6Nw5uBkTBXLrJ1yQ9SIO_uk3cePtd0zIfMDc0yOhq3K6tBellqfe_EpmkpeVnviZ33MS3o4pHxkyThTnVizTatEBtwOx27va7u7Q7r15K3WgXfsJXKy8diY4sh2k_oDSS6NHhsr7JpHtKRPNx-zW8MRImbarT1_cnIRleWd712x6JZdv5UmYx-jg9yOdJSGZg7DExtwlrHThyGB917VBqHEo3D_Tp7cGrsX2lprB-1kF4zHOafzmKFNc_YSHQ67pgqGyZGcLEy8fIBRhKTxgFeqptFpfcrQEKTwSLsmZIxzx-ykHLosSwfaD9z9h__139x9fPsd.HZco6oyB35Ekxe5-4wyCPYhK)
+
+[Open this exact report](https://signal-ledger-red.vercel.app/d/v1.xZVbr6M2FIX_SuS-tCqTE-6XN5IAUQIpCZcEjkYjA-YSAk4wtzA6_73KtHM6labzUKnqo_e2vbTWt2V_Bj1QaAqUQAEDvF5RCygwAAWszDDDgnPMt7xIlwK760jfe3JojMKE6O09tCdW9zX59DhsAAVqoNALCkRAqbvrlQJ1BBTA2j5qV615ythhELKkleXcc7mKC_ZhLz_iglW7dbtkSNFhvH10-2l9OzvmKhjLKi1MQpzyAItupwVlF9iGnao7dSyLp14MlM-gLOoEKMDBV1jD2dFeAQqgOrnhom6BAvK2vRHl5QXeinkFi7pG7YcItXBOvhyYx7j6KUOtU2Q1bLsGER03apI0iJDZr7MMtW4DawLjtsD17OcLwbUNG4KSXwAFEhx3Fapb-Gx-o_XX1S8JjslLc4tfnr2XDLXkXSjFDfxDCFAAkt9SoABmwQgfaOYDzbnMQqEFheXmMiOE4I0C8Lt9aU7LfPj0DJTXzyB9RlI8A2EtPb7xzRlQgBTZNwUUqWpbputD6--XcS94mXCQel02XJRr6qUWpXiQZDHNEQnKC0sv0XEzcREqbtpu27MGLWxiBlvsAaINaXf-v5uVCijg0uJLiyt0g1KEbEntDrGAzi2vN8V2SHVrOIxMz6RytTIBBR5AAVv3t6cfoACCrldAgQ4onLCgKTACRaTZOc9xMs9SoAUKLcoiI4qSsFgsFm8UaL6O5XeC5BWemcuC-AxyyJ9KewQbRNpZ28AEJbMVLmoDxSWeVUXdtWgWwzq5oll8xQQlM1lYzMgsQilu0KzN0SwtrtfZz9eiKtoZLS1m5Jc5eKO-5cPZ6yRfJs07n6-Fe7liUcKo8lLfWw2_Mg4hT_d-gS2xlAk2RP-M7xHjTzo36pbfpANuBeg29jlGu6OuseHlAWE-yqOBwzEf_x8-Ufd4x7OYCwuJkySW_5OT9BWQIHMiK_PvgF7_rDFfoFFfdzBfVos5zXMSzwkczS1YRpQESuTnHCewMs0x9ILjBfnjP-Fl5wtm8Y73OQhvHylASqC8vgIms4VIeOiu2R3K46G88WX-uHQuzTR5aWid7CLZPVlOfJJ8UeRUxyI1S3gieLmvSc7KW3UDm1YxvO-N3Dt5m80YxOmje76J-FNHkvjTFWXgI_UK-GiyrYPVuHduQllLH3XrEOya7TEc12FwuVhBBTkTe7V6SfqUnSKzsoQ64YvbhhxPjOZu9oFmW-ZDHrjdaOPjydzcK2H7fEOqqMg63JFPLS5R_Zckc9rvalU6njc9j-qo2jjk7iTd3Qsjc0L8oUsrzO_8juFzw9Z1MeBz-uQwqREOO-fYbmIhMe6sXnqbfLeXSuNyyZYVDL_j7lwUcGrcrew8qodnyijBRS34F7J0M-LQQbwcH6Z633LWuNI1dAyj_a3xg6Nw5uBkTBXLrJ1yQ9SIO_uk3cePtd0zIfMDc0yOhq3K6tBellqfe_EpmkpeVnviZ33MS3o4pHxkyThTnVizTatEBtwOx27va7u7Q7r15K3WgXfsJXKy8diY4sh2k_oDSS6NHhsr7JpHtKRPNx-zW8MRImbarT1_cnIRleWd712x6JZdv5UmYx-jg9yOdJSGZg7DExtwlrHThyGB917VBqHEo3D_Tp7cGrsX2lprB-1kF4zHOafzmKFNc_YSHQ67pgqGyZGcLEy8fIBRhKTxgFeqptFpfcrQEKTwSLsmZIxzx-ykHLosSwfaD9z9h__139x9fPsd.HZco6oyB35Ekxe5-4wyCPYhK) (signed snapshot) · [Run a fresh scan of the wallet](https://signal-ledger-red.vercel.app/forensic?wallet=CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH) (live, changes as the wallet trades)
+
 ## Why this matters
 
 A researcher, trader or editor needs to separate a measured price move from a story about why it happened. A wallet owner may also want to know whether an execution price was worse than the nearby market. Minute Record turns both questions into shareable reports and leaves a fill unpriced when the evidence is missing.
@@ -88,7 +96,7 @@ Optional: `node --env-file=.env server.js` after copying `.env.example`.
 
 Try it live (each link opens on the first hit):
 - Movers (BONK): https://signal-ledger-red.vercel.app/lookup?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
-- Wallet hidden-slippage scan: https://signal-ledger-red.vercel.app/forensic?wallet=5XyDTJZXBQ1ToHr1UZZLuECGFqDC3ZGuveLZGk3CQ4iE (live, so results change as the wallet trades)
+- Wallet hidden-slippage scan: https://signal-ledger-red.vercel.app/forensic?wallet=CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH (a public mainnet JTO/USDC trader; live, so results change as the wallet trades)
 - Single swap forensics: https://signal-ledger-red.vercel.app/forensic?signature=4Sd5cJ7SFLfKG3mTkeeMxk2hHSgmTpqGRNKGAw97rQFscVfYri4wvfdrDyPRxLEZ5nsaq8Mzj3KNgYCTGavaE5C1
 
 Append `?format=markdown` to any `/d/...` link for the Markdown export, or `?format=card` for the SVG card.
@@ -167,12 +175,12 @@ Use the [live-first storyboard](docs/demo-script.md). Start with the exact BONK 
 | Permalinks survive cold starts | **Yes**: signed stateless `/d/v1.…` links (tests cover a fresh instance rendering the identical page) |
 | Shareable card | **Yes**: PNG (in-browser) + SVG on every digest/report |
 | Public GitHub for Earn | [Public source repository](https://github.com/dcablorh/Signal) |
-| ≤3 min video | Script prepared; recording and submission not confirmed |
+| ≤3 min video | Demo video: coming soon |
 
 ---
 
 ## Status and gaps
 
-Working live: SOL/USDC and other mint digests, single-swap and **wallet-level** USDC-paired forensics against closed CoinGecko minute candles, Markdown export, shareable PNG/SVG cards, stateless signed permalinks, and fail-closed behavior without a key. Wallet scans cover USDC-paired swaps only (SOL-routed swaps that unwrap native SOL are listed as not priced rather than estimated). Still out of scope: top-movers feed, public video.
+Working live: SOL/USDC and other mint digests, single-swap and **wallet-level** USDC-paired forensics against closed CoinGecko minute candles, Markdown export, shareable PNG/SVG cards, stateless signed permalinks, and fail-closed behavior without a key. Wallet scans cover USDC-paired swaps only (SOL-routed swaps that unwrap native SOL are listed as not priced rather than estimated). Still out of scope: top-movers feed. Demo video: coming soon.
 
 Track: [Long Tail Analytics](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) · Submit by **15 Dec 2026 23:59:59 UTC**.
