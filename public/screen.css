@@ -141,3 +141,18 @@ footer { display:flex; justify-content:space-between; align-items:center; flex-w
   *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
   .button:active,button:active { transform:none; }
 }
+
+.hero { padding-block:clamp(38px,7.8vw,114px) clamp(42px,7vw,102px); }
+.cover-visual { position:relative; border-block:3px double var(--line); }
+.cover-visual .cover-number { margin-top:.25rem; }
+.cover-visual .graph { border-block-start:1px solid var(--line); padding-top:.55rem; }
+@media (max-width:600px) { .hero { padding-block:33px 44px; } }
+@media (prefers-reduced-motion:no-preference) {
+  .hero h1,.hero-promise,.hero .lede,.hero .button,.cover-visual { animation:record-in 245ms cubic-bezier(.22,.75,.25,1) both; }
+  .hero-promise,.cover-visual { animation-delay:60ms; }
+  .hero .lede { animation-delay:105ms; }
+  .hero .button { animation-delay:150ms; }
+  .cover-visual .plot-line { animation:record-plot 250ms ease-out 230ms both; stroke-dasharray:1; }
+}
+@keyframes record-in { from { opacity:.35; transform:translateY(10px); } to { opacity:1; transform:none; } }
+@keyframes record-plot { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
