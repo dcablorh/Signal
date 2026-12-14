@@ -50,6 +50,7 @@ All calls are server-side in [`lib/coingecko.js`](lib/coingecko.js) (paths in [`
 | Live wallet runs on the deployed site, 14 Dec 2026 | 6 distinct mainnet wallets, no RPC failures (table below) |
 | Signed report | [JTO trader snapshot](#live-finding-real-mainnet-wallet-scanned-dec-14-2026-at-2016-gmt) |
 | Screenshots | [Wallet card](docs/screenshots/live-wallet-card.svg) · [Live digest](docs/screenshots/judge-live-digest.jpg) · [Live audit](docs/screenshots/judge-live-audit.jpg) |
+| Secret scan (14 Dec 2026) | Full git history (all 17 commits at scan time) and tracked files searched for the live CoinGecko key and Vercel token values, common key patterns (CG-, gh*_, AKIA, PEM, sk-) and 64-byte keypair arrays: 0 matches |
 
 | Wallet | Swaps found | Priced | Net vs reference |
 |---|---|---|---|
