@@ -1,8 +1,12 @@
 # Minute Record
 
-**Submission description:** Turn a Solana token move into a source-linked digest, then audit what a wallet actually paid against the last closed market candle. Share the result as Markdown or a visual card.
+**Pitch:** Paste a Solana wallet and see what it really paid on each swap against the last closed CoinGecko minute candle; when a token moves, get a cited digest of what moved and the market context around it.
 
-**Track:** [Analytics, Data & Media](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/)
+**Track:** [Analytics, Data & Media](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) · **Live:** https://signal-ledger-red.vercel.app · Data by CoinGecko API
+
+## Problem
+
+Traders rarely know their real execution cost: a wallet shows tokens in and out, not how far each fill landed from the market at that minute. Writers and researchers covering a token move face the opposite gap: a number without context, and a temptation to invent a cause. Minute Record measures each fill against a closed candle, leaves it unpriced when the evidence is missing, and labels market context as context rather than a cause.
 
 ### Live finding (real mainnet wallet, scanned Dec 14, 2026 at 20:16 GMT)
 
@@ -12,56 +16,65 @@
 
 [Open this exact report](https://signal-ledger-red.vercel.app/d/v1.xZVbr6M2FIX_SuS-tCqTE-6XN5IAUQIpCZcEjkYjA-YSAk4wtzA6_73KtHM6labzUKnqo_e2vbTWt2V_Bj1QaAqUQAEDvF5RCygwAAWszDDDgnPMt7xIlwK760jfe3JojMKE6O09tCdW9zX59DhsAAVqoNALCkRAqbvrlQJ1BBTA2j5qV615ythhELKkleXcc7mKC_ZhLz_iglW7dbtkSNFhvH10-2l9OzvmKhjLKi1MQpzyAItupwVlF9iGnao7dSyLp14MlM-gLOoEKMDBV1jD2dFeAQqgOrnhom6BAvK2vRHl5QXeinkFi7pG7YcItXBOvhyYx7j6KUOtU2Q1bLsGER03apI0iJDZr7MMtW4DawLjtsD17OcLwbUNG4KSXwAFEhx3Fapb-Gx-o_XX1S8JjslLc4tfnr2XDLXkXSjFDfxDCFAAkt9SoABmwQgfaOYDzbnMQqEFheXmMiOE4I0C8Lt9aU7LfPj0DJTXzyB9RlI8A2EtPb7xzRlQgBTZNwUUqWpbputD6--XcS94mXCQel02XJRr6qUWpXiQZDHNEQnKC0sv0XEzcREqbtpu27MGLWxiBlvsAaINaXf-v5uVCijg0uJLiyt0g1KEbEntDrGAzi2vN8V2SHVrOIxMz6RytTIBBR5AAVv3t6cfoACCrldAgQ4onLCgKTACRaTZOc9xMs9SoAUKLcoiI4qSsFgsFm8UaL6O5XeC5BWemcuC-AxyyJ9KewQbRNpZ28AEJbMVLmoDxSWeVUXdtWgWwzq5oll8xQQlM1lYzMgsQilu0KzN0SwtrtfZz9eiKtoZLS1m5Jc5eKO-5cPZ6yRfJs07n6-Fe7liUcKo8lLfWw2_Mg4hT_d-gS2xlAk2RP-M7xHjTzo36pbfpANuBeg29jlGu6OuseHlAWE-yqOBwzEf_x8-Ufd4x7OYCwuJkySW_5OT9BWQIHMiK_PvgF7_rDFfoFFfdzBfVos5zXMSzwkczS1YRpQESuTnHCewMs0x9ILjBfnjP-Fl5wtm8Y73OQhvHylASqC8vgIms4VIeOiu2R3K46G88WX-uHQuzTR5aWid7CLZPVlOfJJ8UeRUxyI1S3gieLmvSc7KW3UDm1YxvO-N3Dt5m80YxOmje76J-FNHkvjTFWXgI_UK-GiyrYPVuHduQllLH3XrEOya7TEc12FwuVhBBTkTe7V6SfqUnSKzsoQ64YvbhhxPjOZu9oFmW-ZDHrjdaOPjydzcK2H7fEOqqMg63JFPLS5R_Zckc9rvalU6njc9j-qo2jjk7iTd3Qsjc0L8oUsrzO_8juFzw9Z1MeBz-uQwqREOO-fYbmIhMe6sXnqbfLeXSuNyyZYVDL_j7lwUcGrcrew8qodnyijBRS34F7J0M-LQQbwcH6Z633LWuNI1dAyj_a3xg6Nw5uBkTBXLrJ1yQ9SIO_uk3cePtd0zIfMDc0yOhq3K6tBellqfe_EpmkpeVnviZ33MS3o4pHxkyThTnVizTatEBtwOx27va7u7Q7r15K3WgXfsJXKy8diY4sh2k_oDSS6NHhsr7JpHtKRPNx-zW8MRImbarT1_cnIRleWd712x6JZdv5UmYx-jg9yOdJSGZg7DExtwlrHThyGB917VBqHEo3D_Tp7cGrsX2lprB-1kF4zHOafzmKFNc_YSHQ67pgqGyZGcLEy8fIBRhKTxgFeqptFpfcrQEKTwSLsmZIxzx-ykHLosSwfaD9z9h__139x9fPsd.HZco6oyB35Ekxe5-4wyCPYhK) (signed snapshot) · [Run a fresh scan of the wallet](https://signal-ledger-red.vercel.app/forensic?wallet=CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH) (live, changes as the wallet trades)
 
-## Why this matters
+## Judge quick start (60 seconds)
 
-A researcher, trader or editor needs to separate a measured price move from a story about why it happened. A wallet owner may also want to know whether an execution price was worse than the nearby market. Minute Record turns both questions into shareable reports and leaves a fill unpriced when the evidence is missing.
+1. Open the [live JTO trader scan](https://signal-ledger-red.vercel.app/forensic?wallet=CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH). Each swap shows the fill price, the candle it was matched to and the bps gap; one stays **unpriced** with its reason.
+2. Open a [BONK digest](https://signal-ledger-red.vercel.app/lookup?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263): 7 completed hourly closes, plus context facts (sector 24h market-cap change, Solana trending-pool rank, top-pool buys vs sells), each with its CoinGecko source and timestamp.
+3. Copy the `/d/v1.…` link into a new tab: the signed snapshot reopens identically. Add `?format=markdown` or `?format=card` for the exports.
 
-| What the judge can check | How to verify |
+## How CoinGecko data drives it
+
+All calls are server-side in [`lib/coingecko.js`](lib/coingecko.js) (paths in [`lib/domain.js`](lib/domain.js)), cached and de-duplicated per endpoint.
+
+| Endpoint | Used for | Code |
+|---|---|---|
+| `/onchain/networks/solana/tokens/{mint}` | Token identity, price, volume for the digest | `lib/domain.js` `marketPath` → `lib/coingecko.js` `market()` |
+| `/onchain/networks/solana/tokens/{mint}/ohlcv/hour?aggregate=1&limit=7&currency=usd` | Measured move: 7 completed hourly closes | `lib/domain.js` `chartPath` → `market()` |
+| `/onchain/networks/solana/tokens/{mint}/ohlcv/minute?aggregate=1&limit=12&currency=usd&before_timestamp={fill}` | Fill benchmark: last closed minute candle ≤ 180 s before each fill; also values the SOL leg of SOL-paired swaps | `lib/coingecko.js` `minuteReferences()` → `lib/swap-verify.js` |
+| `/onchain/networks/solana/trending_pools?page=1` | Context: is the token in a Solana trending pool, and at what rank | `lib/coingecko.js` `context()` |
+| `/coins/solana/contract/{mint}` + `/coins/categories` | Context: the token's sector and that sector's 24h market-cap change | `lib/coingecko.js` `context()` |
+| `/onchain/networks/solana/tokens/{mint}/pools?page=1` | Context: top pool's 24h buys vs sells | `lib/coingecko.js` `context()` → `lib/presentation.js` |
+
+## How Solana is used
+
+- Read-only mainnet RPC: `getSignaturesForAddress` + `getTransaction` (jsonParsed) for the wallet's 10 latest transactions, or a single pasted signature ([`lib/solana.js`](lib/solana.js)).
+- Up to 5 attempts per call with exponential backoff that honours `Retry-After`, alternating between `api.mainnet-beta.solana.com` and `api.mainnet.solana.com`.
+- Pricing ([`lib/swap-verify.js`](lib/swap-verify.js)) uses the wallet's own net balance deltas, so multi-hop routes count as one swap. USDC-paired swaps use the USDC leg; SOL- and wSOL-paired swaps value the SOL leg with the CoinGecko SOL minute candle (fee added back, token-account rent netted out).
+- Minute Record signs and sends nothing, so it has no Devnet transactions. Its end-to-end evidence is the set of live wallet runs below.
+
+## Evidence
+
+| Item | Result |
 |---|---|
-| Measured market move | Open a live digest for SOL, BONK, JUP or another mint. Inspect the time window, price path and source disclosures. |
-| Verified wallet execution | Paste a public wallet or swap signature. Inspect the USDC-paired fills, their timestamps and the eligible closed candles. |
-| Evidence a reader can reuse | Open the signed report link in a second tab and download Markdown or the visual card. |
+| Tests | `npm test`: 30/30 passing (candle alignment, unpriced reasons, SOL-pair pricing, RPC retry/failover, signed permalinks, exports) |
+| Live wallet runs on the deployed site, 14 Dec 2026 | 6 distinct mainnet wallets, no RPC failures (table below) |
+| Signed report | [JTO trader snapshot](#live-finding-real-mainnet-wallet-scanned-dec-14-2026-at-2016-gmt) |
+| Screenshots | [Wallet card](docs/screenshots/live-wallet-card.svg) · [Live digest](docs/screenshots/judge-live-digest.jpg) · [Live audit](docs/screenshots/judge-live-audit.jpg) |
 
-**If the demo is unavailable:** Read the [walkthrough](docs/demo-script.md), [methodology](docs/methodology.md) and [screenshots](docs/screenshots/README.md). Run `npm test` to verify timestamp alignment, ineligible or unpriced fills, and stateless exports. See the [swap verifier](lib/swap-verify.js) and [report codec](lib/report-codec.js).
+| Wallet | Swaps found | Priced | Net vs reference |
+|---|---|---|---|
+| `CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH` | 2 | 1 | +78.2 bps |
+| `5HmfQs7eve8GSECKH7s6KS4PyLWDQZRp1hbnnvP9w822` | 1 | 1 | +0.3 bps |
+| `ecvspNs9cecrpuJipS5Mw6va73U5f3GyQRJD4yk2xrN` | 8 | 3 | +31.9 bps |
+| `BACKsEEY2z3fMk33h7jtEDnVdE3gsqAnP8U1QQsYoTki` | 0 | – | – |
+| `BCm8M7RZevqb3c8RA2jaKPGQppnwTGxunGpkJb1QGucA` | 0 | – | – |
+| `Bq1pvmrs49ks4DTy7ts5HDGoALaGhC81upSyZ9YttMLu` | 0 | – | – |
 
-### Live browser evidence
+Positive bps = the wallet paid worse than the reference candle. Wallets with 0 swaps had no swaps in their 10 latest transactions; this is reported, not hidden. Results are live and change as wallets trade.
 
-These captures show the hosted app with live data at the time of testing. Market values can change.
+## Built since December 1
 
-[Live digest](docs/screenshots/judge-live-digest.jpg) · [Live audit](docs/screenshots/judge-live-audit.jpg)
+Swap-to-candle verification, the wallet hidden-slippage scan, SOL-paired and multi-hop pricing, RPC retry and failover, CoinGecko context facts (sector, trending pools, pool order flow), stateless signed permalinks, Markdown and card exports.
 
-### How CoinGecko API is used
+## Limitations
 
-CoinGecko supplies the hourly closes for market digests and the eligible minute candles for fill benchmarks.
+- Swaps paired with anything other than USDC, SOL or wSOL stay unpriced, with the reason shown.
+- A fill is priced only when a traded minute candle closed within 180 s before it; otherwise it is unpriced.
+- Context facts are correlation, not cause; Minute Record never states why a token moved.
+- The scan reads 10 transactions at a time ("Scan 10 older transactions" pages further back).
+- No top-movers feed: you start from a mint or a wallet.
 
-### How Solana is used
-
-Solana mainnet RPC supplies executed transaction timestamps and token balance changes. Minute Record compares actual wallet-owned USDC-paired fills with the last closed eligible candle. A benchmark gap is an execution comparison, not a fee total or proof of causation.
-
-**Deployed program relevant to the report:** SPL Token on Solana mainnet, `TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`, is the program behind the USDC token changes the app observes. Minute Record reads public transactions and does not deploy a report program. [Mainnet Explorer](https://explorer.solana.com/address/TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA)
-
-### Built during the December 1–15 window
-
-Live swap-to-candle verification, wallet-level USDC-paired forensics, stateless signed report links and shareable cards.
-
-**Judging focus:** Show a sourced move, a timestamped wallet fill and a shareable report. Explain when an observation is excluded and why it is unpriced.
-
-**Pitch:** “See what moved, check what a wallet paid, and give your reader a report they can verify without trusting a screenshot.”
-
-Read-only Solana research for the Long Tail **Analytics, Data & Media** track. Formerly Signal / Ledger; the GitHub repository and existing report URLs are unchanged.
-
-**One-liner:** When a Solana token moves, get a cited digest; paste a wallet and see its hidden slippage, swap by swap, against the last closed CoinGecko candle. Share the Markdown or a one-click card, and never invent a cause.
-
-Read-only: paste a wallet address or signature. No signing or trading. **Analytics listing only.**
-
-**What’s new (Dec 12):**
-- **Wallet hidden-slippage scan:** paste any Solana wallet. Minute Record reads its 10 most recent transactions from mainnet RPC, extracts the wallet-owned USDC-paired swaps, matches each to the last *closed* CoinGecko minute candle, and aggregates adverse/favorable USD and notional-weighted bps. Swaps without an eligible candle are shown as **unpriced** with the reason, never estimated.
-- **Stateless permalinks:** every digest and report link (`/d/v1.…`) carries a compact, HMAC-signed snapshot, so it opens on the first hit on any serverless instance, with no in-memory store and no “expired” pages.
-- **Shareable card:** every digest and report has **Download Shareable Card** (1200×630, saved as a 2× PNG in the browser; SVG also available) with the headline number, timestamp and **Data by CoinGecko API**.
-
-**Live demo:** https://signal-ledger-red.vercel.app (live CoinGecko + Solana mainnet RPC; key held server-side in Vercel env vars).
-
-The repository is public. The hosted demo may still show the earlier Signal/Ledger interface until the new branch is released.
+Demo video: coming soon.
 
 ---
 
@@ -124,7 +137,7 @@ Append `?format=markdown` to any `/d/...` link for the Markdown export, or `?for
 - Read-only. Paste an address or signature; no signing, no swap execution.
 - **Fixtures:** real mint pubkeys (e.g. wrapped SOL, USDC) with simulated prices/fills.
 - **Live forensic:** allowlisted official mainnet RPC (`SOLANA_RPC_URL` → `api.mainnet-beta.solana.com` or `api.mainnet.solana.com`) `getTransaction` (jsonParsed) for a pasted **USDC-paired** swap signature. Fee payer must show opposite USDC and single other-mint deltas; USD notional from the USDC leg.
-- **Live wallet scan:** `getSignaturesForAddress` (limit 10, optional `before` cursor for “Scan 10 older transactions”) + `getTransaction` (jsonParsed) per signature, with 3-way concurrency and 429 back-off. Only swaps where *this wallet* owns opposite-direction USDC and exactly one other token delta are priced; failed transactions, transfers and multi-token routes are listed as “not treated as USDC-paired swaps” with a reason.
+- **Live wallet scan:** `getSignaturesForAddress` (limit 10, optional `before` cursor for “Scan 10 older transactions”) + `getTransaction` (jsonParsed) per signature, with 3-way concurrency, up to 5 attempts with exponential backoff honouring `Retry-After`, and failover between the two official RPC hosts. Only swaps where *this wallet* has opposite-direction USDC or SOL/wSOL and exactly one other token delta are priced; failed transactions, transfers and ambiguous routes are listed with a reason.
 - Network badge / copy: mainnet-beta honesty for live path; fixtures are illustrative.
 
 ---
@@ -181,6 +194,6 @@ Use the [live-first storyboard](docs/demo-script.md). Start with the exact BONK 
 
 ## Status and gaps
 
-Working live: SOL/USDC and other mint digests, single-swap and **wallet-level** USDC-paired forensics against closed CoinGecko minute candles, Markdown export, shareable PNG/SVG cards, stateless signed permalinks, and fail-closed behavior without a key. Wallet scans cover USDC-paired swaps only (SOL-routed swaps that unwrap native SOL are listed as not priced rather than estimated). Still out of scope: top-movers feed. Demo video: coming soon.
+Working live: SOL/USDC and other mint digests, single-swap and **wallet-level** USDC- and SOL-paired forensics against closed CoinGecko minute candles, CoinGecko market context on digests, Markdown export, shareable PNG/SVG cards, stateless signed permalinks, and fail-closed behavior without a key. Swaps paired with other tokens are listed as not priced rather than estimated. Still out of scope: top-movers feed. Demo video: coming soon.
 
 Track: [Long Tail Analytics](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) · Submit by **15 Dec 2026 23:59:59 UTC**.
