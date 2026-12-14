@@ -1,5 +1,15 @@
 # Minute Record: live walkthrough (≤3 minutes)
 
+## 60-second judging cut
+
+| Time | What to say and show |
+|---|---|
+| 0–10 seconds | A price headline does not explain the move or tell a wallet owner how their fill compared with the market. |
+| 10–40 seconds | Open a live market digest. Then paste a public wallet and point to a priced fill and its closed reference candle. |
+| 40–60 seconds | Export Markdown or the card and show that the figures, timestamps and attribution follow the report. |
+
+**If the live demo is down:** Use the saved live digest and wallet audit. Read the comparison from the captures and explain how missing candles stay unpriced.
+
 Use the signed-out hosted demo. The deployed interface may still say Signal / Ledger. The public repository slug remains `dcablorh/Signal`. No wallet connection, signing, trading, or API key entry on screen.
 
 1. **0:00–0:20 · Open the app.** Explain that the project links a token move or fill to the exact data used. Show the CoinGecko attribution and note that research is read-only.

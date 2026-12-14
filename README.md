@@ -1,5 +1,45 @@
 # Minute Record
 
+**Submission description:** Turn a Solana token move into a source-linked digest, then audit what a wallet actually paid against the last closed market candle. Share the result as Markdown or a visual card.
+
+**Track:** [Analytics, Data & Media](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/)
+
+## Why this matters
+
+A researcher, trader or editor needs to separate a measured price move from a story about why it happened. A wallet owner may also want to know whether an execution price was worse than the nearby market. Minute Record turns both questions into shareable reports and leaves a fill unpriced when the evidence is missing.
+
+| What the judge can check | How to verify |
+|---|---|
+| Measured market move | Open a live digest for SOL, BONK, JUP or another mint. Inspect the time window, price path and source disclosures. |
+| Verified wallet execution | Paste a public wallet or swap signature. Inspect the USDC-paired fills, their timestamps and the eligible closed candles. |
+| Evidence a reader can reuse | Open the signed report link in a second tab and download Markdown or the visual card. |
+
+**If the demo is unavailable:** Read the [walkthrough](docs/demo-script.md), [methodology](docs/methodology.md) and [screenshots](docs/screenshots/README.md). Run `npm test` to verify timestamp alignment, ineligible or unpriced fills, and stateless exports. See the [swap verifier](lib/swap-verify.js) and [report codec](lib/report-codec.js).
+
+### Live browser evidence
+
+These captures show the hosted app with live data at the time of testing. Market values can change.
+
+[Live digest](docs/screenshots/judge-live-digest.jpg) · [Live audit](docs/screenshots/judge-live-audit.jpg)
+
+### How CoinGecko API is used
+
+CoinGecko supplies the hourly closes for market digests and the eligible minute candles for fill benchmarks.
+
+### How Solana is used
+
+Solana mainnet RPC supplies executed transaction timestamps and token balance changes. Minute Record compares actual wallet-owned USDC-paired fills with the last closed eligible candle. A benchmark gap is an execution comparison, not a fee total or proof of causation.
+
+**Deployed program relevant to the report:** SPL Token on Solana mainnet, `TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`, is the program behind the USDC token changes the app observes. Minute Record reads public transactions and does not deploy a report program. [Mainnet Explorer](https://explorer.solana.com/address/TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA)
+
+### Built during the December 1–15 window
+
+Live swap-to-candle verification, wallet-level USDC-paired forensics, stateless signed report links and shareable cards.
+
+**Judging focus:** Show a sourced move, a timestamped wallet fill and a shareable report. Explain when an observation is excluded and why it is unpriced.
+
+**Pitch:** “See what moved, check what a wallet paid, and give your reader a report they can verify without trusting a screenshot.”
+
 Read-only Solana research for the Long Tail **Analytics, Data & Media** track. Formerly Signal / Ledger; the GitHub repository and existing report URLs are unchanged.
 
 **One-liner:** When a Solana token moves, get a cited digest; paste a wallet and see its hidden slippage, swap by swap, against the last closed CoinGecko candle. Share the Markdown or a one-click card, and never invent a cause.
@@ -24,13 +64,13 @@ Requires **Node.js 22+**. No third-party runtime dependencies.
 ```sh
 git clone https://github.com/dcablorh/Signal.git
 cd Signal
-cp .env.example .env   # leave secrets empty for offline fixture and unavailable-state testing
+cp .env.example .env   # configure the server-side CoinGecko key
 npm test
 npm start
 # Open http://127.0.0.1:3000
 ```
 
-`.env.example` lists empty secrets only (`COINGECKO_API_KEY=`). Never commit a filled `.env` or a real key. Live CoinGecko calls are optional; fixtures and fail-closed live routes work without a key.
+`.env.example` lists empty secrets only (`COINGECKO_API_KEY=`). Never commit a filled `.env` or a real key. The public app uses live CoinGecko data and shows an unavailable state if the provider cannot respond. Fixtures are confined to automated tests.
 
 ### Local run (authoritative without a public deploy)
 
@@ -50,7 +90,6 @@ Try it live (each link opens on the first hit):
 - Movers (BONK): https://signal-ledger-red.vercel.app/lookup?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
 - Wallet hidden-slippage scan: https://signal-ledger-red.vercel.app/forensic?wallet=5XyDTJZXBQ1ToHr1UZZLuECGFqDC3ZGuveLZGk3CQ4iE (live, so results change as the wallet trades)
 - Single swap forensics: https://signal-ledger-red.vercel.app/forensic?signature=4Sd5cJ7SFLfKG3mTkeeMxk2hHSgmTpqGRNKGAw97rQFscVfYri4wvfdrDyPRxLEZ5nsaq8Mzj3KNgYCTGavaE5C1
-- Labeled fixtures: https://signal-ledger-red.vercel.app/d/demo-sol · https://signal-ledger-red.vercel.app/d/demo-wallet
 
 Append `?format=markdown` to any `/d/...` link for the Markdown export, or `?format=card` for the SVG card.
 
@@ -104,7 +143,7 @@ Archived 1440×900 captures from the previous interface on the [live deployment]
 ![Forensics](docs/screenshots/03-forensic-demo.png)
 ![Fail-closed](docs/screenshots/04-fail-closed.png)
 
-The Markdown outputs at `/d/demo-sol?format=markdown` and `/d/demo-wallet?format=markdown` are reproducible **local examples**, not live submission evidence. Screenshots 2–4 were captured on Dec 12, 2026 from live data, so a fresh scan will show newer numbers.
+Automated tests use labeled fixtures. For submission evidence, download Markdown from either of the live workflows above. Screenshots 2–4 were captured on Dec 12, 2026 from live data, so a fresh scan will show newer numbers.
 
 ---
 
@@ -134,6 +173,6 @@ Use the [live-first storyboard](docs/demo-script.md). Start with the exact BONK 
 
 ## Status and gaps
 
-Working live: SOL/USDC fixture digests, live mint digests, single-swap and **wallet-level** USDC-paired forensics against closed CoinGecko minute candles, Markdown export, shareable PNG/SVG cards, stateless signed permalinks, and fail-closed behavior without a key. Wallet scans cover USDC-paired swaps only (SOL-routed swaps that unwrap native SOL are listed as not priced rather than estimated). Still out of scope: top-movers feed, public video.
+Working live: SOL/USDC and other mint digests, single-swap and **wallet-level** USDC-paired forensics against closed CoinGecko minute candles, Markdown export, shareable PNG/SVG cards, stateless signed permalinks, and fail-closed behavior without a key. Wallet scans cover USDC-paired swaps only (SOL-routed swaps that unwrap native SOL are listed as not priced rather than estimated). Still out of scope: top-movers feed, public video.
 
 Track: [Long Tail Analytics](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) · Submit by **15 Dec 2026 23:59:59 UTC**.

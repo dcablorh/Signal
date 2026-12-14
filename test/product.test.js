@@ -91,7 +91,7 @@ test('normalizes only valid USD base-token candle rows with explicit aggregation
 });
 let server, origin, lookups=0;
 before(async()=>{
-  server=makeServer({live:async mint=>{
+  server=makeServer({allowFixtures:true,live:async mint=>{
     lookups++;
     return {mode:'live',asset:{mint,symbol:'<b>Mock</b>',display:'Mock',volume:5,reserve:4,spot:1},
       pricePoints:[{time:0,price:1},{time:1000,price:2}],

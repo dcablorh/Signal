@@ -6,11 +6,10 @@ for (const form of forms) {
     if (event.defaultPrevented) return;
     if (form.dataset.pending === 'true') { event.preventDefault(); return; }
     const lookup = form.dataset.operation === 'lookup';
-    const ticker = form.querySelector('input').value.trim().toLowerCase();
     form.dataset.pending = 'true';
     form.setAttribute('aria-busy','true');
     form.querySelector('button').setAttribute('aria-disabled','true');
-    status.textContent = lookup && !['sol','usdc'].includes(ticker)
+    status.textContent = lookup
       ? 'Checking whether market data is available…' : 'Opening the requested report…';
   });
 }

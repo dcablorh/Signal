@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { createCoinGecko, UpstreamError } from './lib/coingecko.js';
-import { demoAssets, demoWallet, fixtureMarket, isPubkey } from './lib/domain.js';
+import { demoAssets, demoWallet, fixtureMarket, isPubkey, LIVE_TOKENS } from './lib/domain.js';
 import { auditMarkdown, auditPage, errorPage, home, movement, moveMarkdown, movePage, walletMarkdown, walletPage } from './lib/presentation.js';
 import { moveCard, swapCard, walletCard } from './lib/card.js';
 import { createPermalinks, defaultLinkSecret, isSealed } from './lib/permalink.js';
@@ -44,6 +44,7 @@ export function makeServer({
   scan = createWalletScanner({ cg, rpc }),
   linkSecret = defaultLinkSecret(),
   live,
+  allowFixtures = false,
 } = {}) {
   // Tests historically injected `live` as an async mint → market adapter.
   const marketOf = live || ((mint) => cg.market(mint));
@@ -51,8 +52,8 @@ export function makeServer({
 
   /** Resolve a /d/:id snapshot without any server-side state. */
   function snapshotOf(id) {
-    if (demos.has(id)) return { kind: 'move', market: fixtureMarket(demos.get(id)), fixed: true };
-    if (id === demoWallet) return { kind: 'demo-audit', fixed: true };
+    if (allowFixtures && demos.has(id)) return { kind: 'move', market: fixtureMarket(demos.get(id)), fixed: true };
+    if (allowFixtures && id === demoWallet) return { kind: 'demo-audit', fixed: true };
     if (!isSealed(id)) return null;
     const payload = links.open(id);
     if (payload?.k === 'move') { const market = unpackMove(payload); return market && { kind: 'move', market }; }
@@ -91,7 +92,7 @@ export function makeServer({
       }
       const url = new URL(req.url, 'http://localhost');
       const format = url.searchParams.get('format');
-      if (url.pathname === '/') return page(home());
+      if (url.pathname === '/') return page(home({ allowFixtures }));
       if (url.pathname === '/screen.css') {
         start(200, 'text/css; charset=utf-8');
         res.end(css);
@@ -124,14 +125,16 @@ export function makeServer({
       if (url.pathname === '/lookup') {
         const input = url.searchParams.get('mint')?.trim() ?? '';
         const fixture = demos.get('demo-' + input.toLowerCase());
-        if (fixture) return redirect('/d/demo-' + fixture.symbol.toLowerCase());
-        if (!isPubkey(input)) return page(errorPage('Enter a valid Solana token mint or choose a demo ticker.'), 400);
-        return redirect('/move/' + input + (format ? '?format=' + encodeURIComponent(format) : ''));
+        if (allowFixtures && fixture) return redirect('/d/demo-' + fixture.symbol.toLowerCase());
+        const ticker = input.toLowerCase();
+        const mint = Object.hasOwn(LIVE_TOKENS, ticker) ? LIVE_TOKENS[ticker] : input;
+        if (!isPubkey(mint)) return page(errorPage('Enter a valid Solana token mint or use one of the listed tickers.'), 400);
+        return redirect('/move/' + mint + (format ? '?format=' + encodeURIComponent(format) : ''));
       }
       if (url.pathname === '/forensic') {
         const input =
           (url.searchParams.get('signature')?.trim() || url.searchParams.get('wallet')?.trim() || '');
-        if (input.toLowerCase() === demoWallet) return redirect('/d/demo-wallet');
+        if (allowFixtures && input.toLowerCase() === demoWallet) return redirect('/d/demo-wallet');
         if (isSignature(input)) {
           retryPath = '/forensic?signature=' + encodeURIComponent(input);
           const report = await verify(input);
@@ -144,7 +147,7 @@ export function makeServer({
           const report = await scan(input, { before });
           return sealedRedirect(packWallet(report), format);
         }
-        return page(errorPage('Enter a Solana wallet address, a transaction signature, or demo-wallet.'), 400);
+        return page(errorPage('Enter a Solana wallet address or transaction signature.'), 400);
       }
       if (url.pathname.startsWith('/move/')) {
         const id = url.pathname.slice('/move/'.length);
