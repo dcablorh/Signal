@@ -154,6 +154,7 @@ export function makeServer({
         if (!isPubkey(id)) return page(errorPage('That Solana token mint is invalid.'), 400);
         retryPath = '/move/' + id;
         const market = await marketOf(id);
+        if (market?.mode === 'live' && cg?.context) market.context = await cg.context(id).catch(() => null);
         if (!movement(market.pricePoints)) {
           return page(
             errorPage('At least two eligible hourly closes are needed to report a move. No change was estimated.', {
