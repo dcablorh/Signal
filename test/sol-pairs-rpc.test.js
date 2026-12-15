@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractUsdcPairedFill, valueSolLeg } from '../lib/swap-verify.js';
+import { extractUsdcPairedFill, valueSolLeg, valueQuoteLeg } from '../lib/swap-verify.js';
 import { createSolanaRpc } from '../lib/solana.js';
 import { usdPerToken } from '../lib/pool-reference.js';
 
 const wallet = 'CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH';
 const JTO = 'jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL';
 const SOL = 'So11111111111111111111111111111111111111112';
+const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const sig = '4PDdhBdrqkC3ed2A9BFNMr5CGQZ51vVioM7k9soG7VXoqb2VzF4xFMVrfwot6aTrPXceKRFE3Zjyaahx9xGoZxhx';
 const bal = (i, mint, amount) => ({ accountIndex: i, mint, owner: wallet, uiTokenAmount: { uiAmountString: String(amount) } });
 
@@ -62,4 +63,52 @@ test('Solana RPC retries 429s and fails over to the second official endpoint', a
   assert.deepEqual(out.signatures, []);
   assert.equal(seen.length, 3);
   assert.notEqual(seen[0], seen[1]);
+});
+
+test('SOL <-> USDC swaps price the native SOL leg against USDC instead of being skipped', () => {
+  const tx = {
+    blockTime: 1_797_000_000,
+    meta: { err: null, fee: 5000, preBalances: [60e9], postBalances: [60e9 - 49.5e9 - 5000],
+      preTokenBalances: [bal(1, USDC_MINT, 0)], postTokenBalances: [bal(1, USDC_MINT, 2842.5)] },
+    transaction: { message: { accountKeys: [{ pubkey: wallet }, { pubkey: 'Ata1111111111111111111111111111111111111111' }] } },
+  };
+  const out = extractUsdcPairedFill(tx, sig, { owner: wallet });
+  assert.equal(out.ok, true);
+  assert.equal(out.fill.mint, SOL);
+  assert.equal(out.fill.side, 'sell');
+  assert.ok(Math.abs(out.fill.units - 49.5) < 1e-9);
+  assert.equal(out.fill.valueUsd, 2842.5);
+});
+
+test('Token-for-token swaps use USDT (or the token sold) as the quote leg; plain transfers get specific skip reasons', () => {
+  const USDT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+  const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
+  const base = { blockTime: 1_797_000_000, transaction: { message: { accountKeys: [{ pubkey: wallet }] } } };
+  const meta = (pre, post) => ({ err: null, fee: 5000, preBalances: [1e9], postBalances: [1e9 - 5000], preTokenBalances: pre, postTokenBalances: post });
+  const usdt = extractUsdcPairedFill({ ...base, meta: meta([bal(1, JTO, 0), bal(2, USDT, 100)], [bal(1, JTO, 600), bal(2, USDT, 0)]) }, sig);
+  assert.equal(usdt.ok, true);
+  assert.equal(usdt.fill.mint, JTO);
+  assert.equal(usdt.fill.side, 'buy');
+  assert.equal(usdt.fill.quote.mint, USDT);
+  assert.equal(usdt.fill.quote.units, 100);
+  const sold = extractUsdcPairedFill({ ...base, meta: meta([bal(1, JTO, 10), bal(2, BONK, 0)], [bal(1, JTO, 0), bal(2, BONK, 1e6)]) }, sig);
+  assert.equal(sold.ok, true);
+  assert.equal(sold.fill.mint, BONK);
+  assert.equal(sold.fill.quote.mint, JTO);
+  const transfer = extractUsdcPairedFill({ ...base, meta: meta([bal(1, JTO, 10)], [bal(1, JTO, 0)]) }, sig);
+  assert.equal(transfer.reason, 'single_token_transfer');
+  const nothing = extractUsdcPairedFill({ ...base, meta: meta([], []) }, sig);
+  assert.equal(nothing.reason, 'no_balance_change');
+  const solOnly = extractUsdcPairedFill({ ...base, meta: { ...meta([], []), postBalances: [0.5e9] } }, sig);
+  assert.equal(solOnly.reason, 'sol_transfer_only');
+});
+
+test('A non-SOL quote leg is valued from its own minute candle and survives the report codec', async () => {
+  const USDT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+  const time = 1_797_000_000_000;
+  const cg = { minuteReferences: async mint => ({ candles: [{ mint, unit: usdPerToken, startMs: time - 120_000, endMs: time - 60_000, price: 0.999, volume: 10 }], source: { kind: 'test' }, symbol: 'USDT' }) };
+  const fill = { side: 'buy', units: 600, time, mint: JTO, priceUnit: usdPerToken, valueUsd: null, quote: { mint: USDT, symbol: 'USDT', units: 100 } };
+  assert.ok(await valueQuoteLeg(cg, fill));
+  assert.ok(Math.abs(fill.valueUsd - 99.9) < 1e-9);
+  assert.equal(fill.quote.symbol, 'USDT');
 });

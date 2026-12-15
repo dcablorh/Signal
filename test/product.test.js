@@ -517,7 +517,7 @@ test('wallet scan prices USDC swaps against closed candles, keeps unpriced hones
   assert.equal(unpriced.row.disadvantage, null);
   assert.match(unpriced.reason, /No traded CoinGecko minute candle/);
   const md = walletMarkdown(report);
-  assert.match(md, /USDC- or SOL-paired swaps: 3/);
+  assert.match(md, /Single-pair swaps found: 3/);
   assert.match(md, /Matched to a closed candle: 2/);
   assert.match(md, /Unpriced: No traded CoinGecko/);
   assert.match(md, /Data by CoinGecko API/);
