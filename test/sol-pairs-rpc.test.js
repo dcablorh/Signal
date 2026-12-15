@@ -52,18 +52,40 @@ test('SOL leg is valued only from a SOL candle that closed within 180 s before t
   assert.equal(await valueSolLeg(stale, { ...fill, valueUsd: null }), null);
 });
 
-test('Solana RPC retries 429s and fails over to the second official endpoint', async () => {
+test('Solana RPC fails over from rate-limited endpoints to one that answers', async () => {
   const seen = [];
   const fetcher = async (url) => {
     seen.push(url);
-    if (seen.length < 3) return new Response('busy', { status: 429, headers: { 'retry-after': '0' } });
+    if (!url.includes('api.mainnet.solana.com')) return new Response('busy', { status: 429, headers: { 'retry-after': '0' } });
     return Response.json({ jsonrpc: '2.0', id: 1, result: [] });
   };
   const rpc = createSolanaRpc({ fetcher });
   const out = await rpc.getSignaturesForAddress(wallet, { limit: 10 });
   assert.deepEqual(out.signatures, []);
-  assert.equal(seen.length, 3);
-  assert.notEqual(seen[0], seen[1]);
+  assert.ok(new Set(seen).size >= 2);
+});
+
+test('A full page from the fast public node is used without waiting for the slow official endpoints', async () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ signature: sig.slice(0, -2) + String.fromCharCode(97 + i), blockTime: 1_797_000_000 - i, err: null }));
+  const seen = [];
+  const fetcher = async (url, init) => {
+    seen.push(url);
+    if (url.includes('publicnode')) return Response.json({ jsonrpc: '2.0', id: 1, result: rows });
+    return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted'))));
+  };
+  const started = Date.now();
+  const out = await createSolanaRpc({ fetcher }).getSignaturesForAddress(wallet, { limit: 10 });
+  assert.equal(out.signatures.length, 10);
+  assert.equal(out.partial, false);
+  assert.ok(Date.now() - started < 2000);
+});
+
+test('A short fast page is replaced by the complete official page when it arrives in time', async () => {
+  const rows = n => Array.from({ length: n }, (_, i) => ({ signature: sig.slice(0, -2) + String.fromCharCode(97 + i), blockTime: 1_797_000_000 - i, err: null }));
+  const fetcher = async (url) => Response.json({ jsonrpc: '2.0', id: 1, result: url.includes('publicnode') ? rows(2) : rows(10) });
+  const out = await createSolanaRpc({ fetcher }).getSignaturesForAddress(wallet, { limit: 10 });
+  assert.equal(out.signatures.length, 10);
+  assert.equal(out.partial, false);
 });
 
 test('SOL <-> USDC swaps price the native SOL leg against USDC instead of being skipped', () => {

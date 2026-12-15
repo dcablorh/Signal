@@ -7,7 +7,7 @@
   "functions": {
     "api/index.mjs": {
       "includeFiles": "{public,lib}/**",
-      "maxDuration": 30
+      "maxDuration": 60
     }
   },
   "rewrites": [
