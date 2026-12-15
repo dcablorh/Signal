@@ -26,19 +26,21 @@ A wallet explorer can tell you what went in and what came out. It doesn't tell y
 
 | Item | Result |
 |---|---|
-| Tests | `npm test`: 30/30 passing (candle alignment, unpriced reasons, SOL-pair pricing, RPC retry/failover, signed permalinks, exports) |
-| Live wallet runs on the deployed site, 14 Dec 2026 | 6 distinct mainnet wallets, no RPC failures (table below) |
+| Tests | `npm test`: 34/34 passing (candle alignment, unpriced reasons, SOL/USDC and token-for-token pricing, spoofed-pool candle fallback, RPC retry/failover, signed permalinks, exports) |
+| Live wallet runs on the deployed site, 15 Dec 2026, 12:35 GMT | Same 6 mainnet wallets, re-run after the pricing fixes (table below) |
 | Signed report | [JTO trader snapshot](#live-finding-real-mainnet-wallet-scanned-dec-14-2026-at-2016-gmt) |
 | Screenshots | [Wallet card](docs/screenshots/live-wallet-card.svg) · [Live digest](docs/screenshots/judge-live-digest.jpg) · [Live audit](docs/screenshots/judge-live-audit.jpg) |
 
-| Wallet | Swaps found | Priced | Net vs reference |
-|---|---|---|---|
-| `CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH` | 2 | 1 | +78.2 bps |
-| `5HmfQs7eve8GSECKH7s6KS4PyLWDQZRp1hbnnvP9w822` | 1 | 1 | +0.3 bps |
-| `ecvspNs9cecrpuJipS5Mw6va73U5f3GyQRJD4yk2xrN` | 8 | 3 | +31.9 bps |
-| `BACKsEEY2z3fMk33h7jtEDnVdE3gsqAnP8U1QQsYoTki` | 0 | – | – |
-| `BCm8M7RZevqb3c8RA2jaKPGQppnwTGxunGpkJb1QGucA` | 0 | – | – |
-| `Bq1pvmrs49ks4DTy7ts5HDGoALaGhC81upSyZ9YttMLu` | 0 | – | – |
+| Wallet | Swaps found | Priced | Net vs reference | Not priced (reason shown per transaction) |
+|---|---|---|---|---|
+| `CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH` (JTO trader) | 7 | 7 | +18.3 bps | 3 with no balance change for this wallet |
+| `5HmfQs7eve8GSECKH7s6KS4PyLWDQZRp1hbnnvP9w822` | 3 | 2 | +48.7 bps | 6 failed transactions, 1 not returned by RPC; 1 swap with no candle within 180 s |
+| `ecvspNs9cecrpuJipS5Mw6va73U5f3GyQRJD4yk2xrN` | 7 | 1–3 | +14.5 bps | 3 failed transactions; its newest swaps were minutes old and CoinGecko had no traded candle within 180 s yet |
+| `BACKsEEY2z3fMk33h7jtEDnVdE3gsqAnP8U1QQsYoTki` | 0 | – | – | 8 with no balance change, 2 failed |
+| `BCm8M7RZevqb3c8RA2jaKPGQppnwTGxunGpkJb1QGucA` | 0 | – | – | 10 where USDC and a token moved the same way (transfers) |
+| `Bq1pvmrs49ks4DTy7ts5HDGoALaGhC81upSyZ9YttMLu` | 0 | – | – | transfers, failed transactions and no-change transactions |
+
+On 14 Dec the JTO wallet showed 2 swaps and 1 priced, because SOL/USDC swaps were skipped and CoinGecko's SOL minute chart followed a spoofed pool with no trades. Both are fixed, so all 7 of its swaps now price. The ecvsp wallet trades every few minutes, so its numbers move between runs.
 
 Positive bps = the wallet paid worse than the reference candle. Wallets with 0 swaps had no swaps in their 10 latest transactions; this is reported, not hidden. Results are live and change as wallets trade.
 
@@ -50,16 +52,17 @@ All calls are server-side in [`lib/coingecko.js`](lib/coingecko.js) (paths in [`
 |---|---|---|
 | `/onchain/networks/solana/tokens/{mint}` | Token identity, price, volume for the digest | `lib/domain.js` `marketPath` → `lib/coingecko.js` `market()` |
 | `/onchain/networks/solana/tokens/{mint}/ohlcv/hour?aggregate=1&limit=7&currency=usd` | Measured move: 7 completed hourly closes | `lib/domain.js` `chartPath` → `market()` |
-| `/onchain/networks/solana/tokens/{mint}/ohlcv/minute?aggregate=1&limit=12&currency=usd&before_timestamp={fill}` | Fill benchmark: last closed minute candle ≤ 180 s before each fill; also values the SOL leg of SOL-paired swaps | `lib/coingecko.js` `minuteReferences()` → `lib/swap-verify.js` |
+| `/onchain/networks/solana/tokens/{mint}/ohlcv/minute?aggregate=1&limit=12&currency=usd&before_timestamp={fill}` | Fill benchmark: last closed minute candle ≤ 180 s before each fill; also values the quote leg (SOL, USDT or another token) of non-USDC swaps | `lib/coingecko.js` `minuteReferences()` → `lib/swap-verify.js` |
 | `/onchain/networks/solana/trending_pools?page=1` | Context: is the token in a Solana trending pool, and at what rank | `lib/coingecko.js` `context()` |
 | `/coins/solana/contract/{mint}` + `/coins/categories` | Context: the token's sector and that sector's 24h market-cap change | `lib/coingecko.js` `context()` |
-| `/onchain/networks/solana/tokens/{mint}/pools?page=1` | Context: top pool's 24h buys vs sells | `lib/coingecko.js` `context()` → `lib/presentation.js` |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=1&limit=12&currency=usd&token={mint}&before_timestamp={fill}` | Fallback benchmark when the token's top pool is a spoofed pair or had no trade in the 180 s before the fill: the token's pool against USDC, USDT or SOL (the endpoint used is cited on the report) | `lib/coingecko.js` `trustedPoolReferences()` |
+| `/onchain/networks/solana/tokens/{mint}/pools?page=1` | Context: top pool's 24h buys vs sells; also picks the fallback pool | `lib/coingecko.js` `context()` → `lib/presentation.js` |
 
 ## How Solana is used
 
 - Read-only mainnet RPC: `getSignaturesForAddress` + `getTransaction` (jsonParsed) for the wallet's 10 latest transactions, or a single pasted signature ([`lib/solana.js`](lib/solana.js)).
 - Up to 5 attempts per call with exponential backoff that honours `Retry-After`, alternating between `api.mainnet-beta.solana.com` and `api.mainnet.solana.com`.
-- Pricing ([`lib/swap-verify.js`](lib/swap-verify.js)) uses the wallet's own net balance deltas, so multi-hop routes count as one swap. USDC-paired swaps use the USDC leg; SOL- and wSOL-paired swaps value the SOL leg with the CoinGecko SOL minute candle (fee added back, token-account rent netted out).
+- Pricing ([`lib/swap-verify.js`](lib/swap-verify.js)) uses the wallet's own net balance deltas, so multi-hop routes count as one swap. USDC-paired swaps (including SOL/USDC) use the USDC leg. SOL- and wSOL-paired swaps value the SOL leg with the CoinGecko SOL minute candle (fee added back, token-account rent netted out). Token-for-token swaps use USDT, PYUSD, USDS, a liquid-staking SOL token or JUP as the quote leg when one is present, otherwise the token sold, valued at that token's own closed minute candle. Plain transfers are labelled as transfers, not swaps.
 - Minute Record signs and sends nothing, so it has no Devnet transactions. Its end-to-end evidence is the set of live wallet runs below.
 
 ## Methodology (timestamp alignment)
@@ -68,7 +71,7 @@ Effective fill price = USD value / units. Reference = latest same-mint USD candl
 
 ## Limitations
 
-- Swaps paired with anything other than USDC, SOL or wSOL stay unpriced, with the reason shown.
+- Transactions where three or more tokens change for the wallet at once stay unpriced ("several tokens changed"), with the reason shown. A token-for-token swap is priced only when the quote token has its own traded minute candle within 180 s.
 - A fill is priced only when a traded minute candle closed within 180 s before it; otherwise it is unpriced.
 - Context facts are correlation, not cause; Minute Record never states why a token moved.
 - The scan reads 10 transactions at a time ("Scan 10 older transactions" pages further back).
