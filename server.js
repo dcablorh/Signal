@@ -204,7 +204,7 @@ export function makeServer({
           error.status,
         );
       }
-      console.error(error?.name ?? 'Unexpected error');
+      console.error(error?.name ?? 'Unexpected error', String(error?.message ?? '').slice(0, 200), String(error?.stack ?? '').split('\n').slice(1, 4).join(' | '));
       return page(errorPage('Something went wrong. Please try again.'), 500);
     }
   });
