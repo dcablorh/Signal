@@ -32,7 +32,7 @@ A wallet explorer can tell you what went in and what came out. It doesn't tell y
 | **Usefulness** | Measures each fill against the last closed CoinGecko minute candle, in dollars and basis points. If the evidence is missing or too old, the fill stays **unpriced** with the reason shown, never guessed or counted as zero. Reports can be shared as a signed link, Markdown or a card. | [Live finding](#live-finding-a-real-wallet-scanned-on-14-dec-2026-at-2016-gmt) · [Try it](#try-it) |
 | **CoinGecko API** | Seven server-side endpoint families: minute and hourly OHLCV, token and pool data, trending pools, and coin categories for sector context. A fallback pool candle is used when the top pool is a spoofed pair. | [How CoinGecko data drives it](#how-coingecko-data-drives-it) |
 | **Solana integration** | Reads a wallet's 10 latest transactions, or one signature, with `getSignaturesForAddress` and `getTransaction`. Prices use the wallet's own net balance deltas, so multi-hop routes count as one swap. It signs and sends nothing. | [How Solana is used](#how-solana-is-used) |
-| **Technical depth** | A strict alignment rule (candle fully closed, at most 180 s before the fill, no zero-volume bars), RPC retry with failover between two public hosts, signed permalinks, and 34 passing tests. Six live wallets re-run after the pricing fixes. | [Methodology](#methodology-timestamp-alignment) · [Evidence](#evidence) |
+| **Technical depth** | A strict alignment rule (candle fully closed, at most 180 s before the fill, no zero-volume bars), hedged RPC requests across public hosts with failover, a scan time budget that returns partial pages instead of timing out, signed permalinks, and 36 passing tests. Six live wallets re-run after the pricing fixes. | [Methodology](#methodology-timestamp-alignment) · [Evidence](#evidence) |
 
 ## Architecture
 
@@ -59,7 +59,7 @@ Captured on 15 Dec 2026 from the live deployment with live CoinGecko data. The w
 
 ## Try it
 
-1. Open the [signed JTO wallet report](#live-finding-a-real-wallet-scanned-on-14-dec-2026-at-2016-gmt) below. To scan any wallet yourself, paste its address on the home page. A fresh scan reads the wallet's 10 latest transactions from public Solana RPC and can take a while; the signed report opens instantly. Compare the fill price, the reference candle, and the reason given for any unpriced trade.
+1. Open the [signed JTO wallet report](#live-finding-a-real-wallet-scanned-on-14-dec-2026-at-2016-gmt) below. To scan a wallet yourself, paste its address on the home page or try a [live scan](https://signal-ledger-red.vercel.app/forensic?wallet=ecvspNs9cecrpuJipS5Mw6va73U5f3GyQRJD4yk2xrN), which finishes in about 1 to 2 seconds. A scan reads the wallet's 10 latest transactions from public Solana RPC. If the public history node is slow for a busy wallet, the page returns after about 7 seconds with whatever it has and offers a button to continue with older transactions; nothing is estimated. The signed report opens instantly. Compare the fill price, the reference candle, and the reason given for any unpriced trade.
 2. Open a [BONK digest](https://signal-ledger-red.vercel.app/lookup?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263) to see completed hourly closes, sector activity and pool data.
 3. Copy the report link or download the Markdown and shareable card. The signed snapshot keeps the data that was used at the time.
 
