@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractUsdcPairedFill, valueSolLeg, valueQuoteLeg } from '../lib/swap-verify.js';
 import { createSolanaRpc } from '../lib/solana.js';
+import { createCoinGecko } from '../lib/coingecko.js';
 import { usdPerToken } from '../lib/pool-reference.js';
 
 const wallet = 'CLZgo6SRhJ571k63KusvvU9ZGx6ze1JqZPz3FVE9WyQH';
@@ -111,4 +112,24 @@ test('A non-SOL quote leg is valued from its own minute candle and survives the 
   assert.ok(await valueQuoteLeg(cg, fill));
   assert.ok(Math.abs(fill.valueUsd - 99.9) < 1e-9);
   assert.equal(fill.quote.symbol, 'USDT');
+});
+
+test('Minute candles fall back to a USDC/USDT/SOL pool when the top pool is a spoofed pair with no trades', async () => {
+  const time = 1_797_000_000_000, sec = time / 1000;
+  const USDC_ID = 'solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+  const fetcher = async url => {
+    const u = String(url);
+    if (u.includes('/tokens/' + SOL + '/ohlcv/minute')) return Response.json({ meta: { base: { address: SOL, symbol: 'SOL' }, quote: { address: 'G2NsNu3SC5biCWqviBfFMbWycvGHSwu8jwY4LEU7nEty' } }, data: { attributes: { ohlcv_list: [] } } });
+    if (u.includes('/tokens/' + SOL + '/pools')) return Response.json({ data: [
+      { attributes: { address: 'A7M5wtZHfAPfmcWZBuUUYknq4uxpNFxZCsBV5hjyvff4', reserve_in_usd: '1063538731' }, relationships: { base_token: { data: { id: 'solana_G2NsNu3SC5biCWqviBfFMbWycvGHSwu8jwY4LEU7nEty' } }, quote_token: { data: { id: 'solana_' + SOL } } } },
+      { attributes: { address: 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE', reserve_in_usd: '13938635' }, relationships: { base_token: { data: { id: 'solana_' + SOL } }, quote_token: { data: { id: USDC_ID } } } },
+    ] });
+    if (u.includes('/pools/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE/ohlcv/minute')) return Response.json({ meta: { base: { address: SOL, symbol: 'SOL' } }, data: { attributes: { ohlcv_list: [[sec - 120, 57.5, 57.6, 57.4, 57.52, 1000]] } } });
+    return new Response('not found', { status: 404 });
+  };
+  const cg = createCoinGecko({ key: 'test-key', fetcher, clock: () => time + 1000 });
+  const out = await cg.minuteReferences(SOL, time);
+  assert.equal(out.candles.length, 1);
+  assert.equal(out.candles[0].price, 57.52);
+  assert.match(out.source.endpoint, /pools\/Czfq3x/);
 });
