@@ -10,7 +10,7 @@
 
 **If the live demo is down:** Use the saved live digest and wallet audit. Read the comparison from the captures and explain how missing candles stay unpriced.
 
-Use the signed-out hosted demo. The deployed interface may still say Signal / Ledger. The public repository slug remains `dcablorh/Signal`. No wallet connection, signing, trading, or API key entry on screen.
+Use the signed-out hosted demo. The deployed interface is titled Minute Record; the public repository slug is `dcablorh/Signal`. No wallet connection, signing, trading, or API key entry on screen.
 
 1. **0:00–0:20 · Open the app.** Explain that the project links a token move or fill to the exact data used. Show the CoinGecko attribution and note that research is read-only.
 2. **0:20–1:15 · Open the live [BONK movement digest](https://signal-ledger-red.vercel.app/lookup?mint=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263).** Confirm **LIVE SNAPSHOT**, show the completed hourly closes, then expand a source and its cutoff. Trading activity and liquidity are context, not proof of causation. Export Markdown.

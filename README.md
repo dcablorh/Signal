@@ -19,6 +19,8 @@
 
 Minute Record shows Solana traders **how the price they actually got compares with the market just before their swap**. Paste a wallet address or transaction signature to inspect fills. Open a token digest to see what moved and the market activity around it, with timestamps and sources you can share.
 
+Minute Record is the product name. The repository keeps the original `Signal` slug, and the live site is hosted at `signal-ledger-red.vercel.app`.
+
 Submitted to the Superteam Earn **Long Tail** hackathon (Superteam x CoinGecko). Data by CoinGecko API.
 
 ## Why it matters
@@ -75,7 +77,7 @@ More detail: [demo walkthrough](docs/demo-script.md).
 
 | Item | Result |
 |---|---|
-| Tests | `npm test`: 34/34 passing (candle alignment, unpriced reasons, SOL/USDC and token-for-token pricing, spoofed-pool candle fallback, RPC retry/failover, signed permalinks, exports) |
+| Tests | `npm test`: 36/36 passing (candle alignment, unpriced reasons, SOL/USDC and token-for-token pricing, spoofed-pool candle fallback, RPC retry/failover, signed permalinks, exports) |
 | Live wallet runs on the deployed site, 15 Dec 2026, 12:35 GMT | Same 6 mainnet wallets, re-run after the pricing fixes (table below) |
 | Signed report | [JTO trader snapshot](#live-finding-a-real-wallet-scanned-on-14-dec-2026-at-2016-gmt) |
 
@@ -109,9 +111,9 @@ All calls are server-side in [`lib/coingecko.js`](lib/coingecko.js) (paths in [`
 ## How Solana is used
 
 - Read-only mainnet RPC: `getSignaturesForAddress` + `getTransaction` (jsonParsed) for the wallet's 10 latest transactions, or a single pasted signature ([`lib/solana.js`](lib/solana.js)).
-- Up to 5 attempts per call with exponential backoff that honours `Retry-After`, alternating between `api.mainnet-beta.solana.com` and `api.mainnet.solana.com`.
+- Up to 5 attempts per call with exponential backoff that honours `Retry-After`. Public hosts are used with failover: `solana-rpc.publicnode.com` for fast reads of recent history, and `api.mainnet-beta.solana.com` and `api.mainnet.solana.com` for full history. If a busy wallet's history is slow, the scan returns a labelled partial page after about 6 seconds and offers to continue.
 - Pricing ([`lib/swap-verify.js`](lib/swap-verify.js)) uses the wallet's own net balance deltas, so multi-hop routes count as one swap. USDC-paired swaps (including SOL/USDC) use the USDC leg. SOL- and wSOL-paired swaps value the SOL leg with the CoinGecko SOL minute candle (fee added back, token-account rent netted out). Token-for-token swaps use USDT, PYUSD, USDS, a liquid-staking SOL token or JUP as the quote leg when one is present, otherwise the token sold, valued at that token's own closed minute candle. Plain transfers are labelled as transfers, not swaps.
-- Minute Record signs and sends nothing, so it has no Devnet transactions. Its end-to-end evidence is the set of live wallet runs below.
+- Minute Record signs and sends nothing, so it has no Devnet transactions. Its end-to-end evidence is the set of live wallet runs in the Evidence section above.
 
 ## Methodology (timestamp alignment)
 
